@@ -1004,6 +1004,15 @@ a {
   color: var(--muted);
 }
 
+.comp-result {
+  margin: 0.15rem 0 0;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.comp-result strong { font-weight: 600; }
+
 /* 正文里的表格 */
 .table-wrap {
   margin: 1.6rem 0;
