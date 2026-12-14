@@ -1133,6 +1133,49 @@ body::after {
   line-height: 1.7;
 }
 
+/* 练习：两张渲染 */
+.works-intro {
+  margin: 0 0 1.2rem !important;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.works {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.work { margin: 0; }
+
+.work img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--paper-2);
+}
+
+.work figcaption {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.work-title { font-size: 14px; }
+
+.work-note {
+  font-size: 11.5px;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+@media (max-width: 560px) {
+  .works { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---------------- 响应式 ---------------- */
 
 @media (max-width: 940px) {
