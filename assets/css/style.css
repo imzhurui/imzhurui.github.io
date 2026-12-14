@@ -1093,6 +1093,37 @@ body::after {
     rgba(4, 7, 14, 0.10));
 }
 
+/* 正文里的手写页 */
+.prose figure {
+  margin: 2rem 0;
+}
+
+.prose figure a {
+  display: block;
+  border-bottom: 0;
+  background-image: none;
+}
+
+.prose figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: #fff;
+  transition: opacity 0.2s ease;
+}
+
+.prose figure a:hover img { opacity: 0.92; }
+
+.prose figcaption {
+  margin-top: 0.6rem;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
 /* ---------------- 响应式 ---------------- */
 
 @media (max-width: 940px) {
