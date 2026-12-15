@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlashProve 小实验验证报告：可证明推理的三处边界 · 祝蕊</title>
+<meta name="description" content="没有 H100、没有 400B 权重，就用 13.7 万参数的玩具模型验证 FlashProve 的机制与边界：margin ≥ 1 nat 时 int8 偏离率为 0，但攻击者挑提示能把 2.6% 抬到 46.5%；sumcheck 完备性 200/200；抽查 1 个 token 的覆盖率只有 0.1%。">
+<meta name="theme-color" content="#fbfbfa">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FlashProve 小实验验证报告：可证明推理的三处边界 · 祝蕊">
+<meta property="og:description" content="没有 H100、没有 400B 权重，就用 13.7 万参数的玩具模型验证 FlashProve 的机制与边界：margin ≥ 1 nat 时 int8 偏离率为 0，但攻击者挑提示能把 2.6% 抬到 46.5%；sumcheck 完备性 200/200；抽查 1 个 token 的覆盖率只有 0.1%。">
+<link rel="canonical" href="https://imzhurui.github.io/notes/flashprove-experiments.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/style.css?v=661e4a6b">
+<script>
+  (function () {
+    try {
+      var mo = new Date().getMonth() + 1;
+      var se = mo < 3 ? 'winter' : mo < 6 ? 'spring' : mo < 9 ? 'summer' : mo < 12 ? 'autumn' : 'winter';
+      var savedSe = localStorage.getItem('season');
+      if (savedSe && ['spring', 'summer', 'autumn', 'winter'].indexOf(savedSe) >= 0) se = savedSe;
+      document.documentElement.dataset.season = se;
+      var hh = new Date().getHours();
+      document.documentElement.dataset.phase =
+        (hh >= 6 && hh < 17) ? 'day' : (hh >= 17 && hh < 19) ? 'dusk' :
+        (hh >= 19 && hh < 23) ? 'night' : 'late';
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<canvas id="leaves" aria-hidden="true"></canvas>
+<div class="progress" aria-hidden="true"></div>
+<div class="timeveil" aria-hidden="true"></div>
+<div class="frame">
+  <aside class="side">
+    <div>
+      <p class="kicker">个人主页</p>
+      <p class="brand"><a href="../index.html">祝蕊</a></p>
+      <p class="role">山东大学 · 网络空间安全学院 · 密码科学与技术 2024 级</p>
+      <nav class="nav" aria-label="主导航">
+      <a href="../research.html"><span>01</span>研究</a>
+      <a href="../notes/index.html" aria-current="page"><span>02</span>笔记</a>
+      <a href="../reading.html"><span>03</span>在读</a>
+      <a href="../about.html"><span>04</span>关于</a>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <a href="mailto:1702732426@qq.com">1702732426@qq.com</a>
+      <a href="https://github.com/imzhurui" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button class="layers-toggle" type="button">氛围</button>
+      <div class="layers-panel" hidden>
+        <p class="layer-row"><span class="layer-key">季节</span>
+          <button class="opt" type="button" data-layer="season" data-value="spring">春</button>
+          <button class="opt" type="button" data-layer="season" data-value="summer">夏</button>
+          <button class="opt" type="button" data-layer="season" data-value="autumn">秋</button>
+          <button class="opt" type="button" data-layer="season" data-value="winter">冬</button>
+        </p>
+        <p class="layer-row"><span class="layer-key">昼夜</span>
+          <button class="opt" type="button" data-layer="phase" data-value="day">白天</button>
+          <button class="opt" type="button" data-layer="phase" data-value="dusk">黄昏</button>
+          <button class="opt" type="button" data-layer="phase" data-value="night">夜间</button>
+          <button class="opt" type="button" data-layer="phase" data-value="late">深夜</button>
+        </p>
+        <p class="layer-row"><span class="layer-key">天气</span>
+          <button class="opt" type="button" data-layer="weather" data-value="sunny">晴</button>
+          <button class="opt" type="button" data-layer="weather" data-value="cloudy">多云</button>
+          <button class="opt" type="button" data-layer="weather" data-value="overcast">阴</button>
+          <button class="opt" type="button" data-layer="weather" data-value="rain">雨</button>
+          <button class="opt" type="button" data-layer="weather" data-value="snow">雪</button>
+        </p>
+        <button class="layer-auto" type="button">回到自动</button>
+      </div>
+    </div>
+  </aside>
+  <main class="main" id="main">
+    <article>
+      <header class="article-header">
+        <div class="article-head-main">
+          <p class="meta">2026 年 11 月 26 日 · 完成</p>
+          <h1>FlashProve 小实验验证报告：可证明推理的三处边界</h1>
+          <p class="article-tags">实验报告 · 可证明推理</p>
+        </div>
+        
+      </header>
+      <div class="prose">
+<blockquote><p>配套笔记：<a href="flashprove-provable-inference.html">Anthropic FlashProve：大模型的可证明推理</a> 环境：Windows · Python 3.13 · PyTorch 2.12（CPU）· numpy · matplotlib，<strong>无 GPU、无联网</strong> 定位：<strong>验证机制，不验证规模</strong>。凡是引用的数字都标明实验条件，不冒充实测。</p></blockquote>
+<h2>一句话概括</h2>
+<p>这篇文章里只有一部分论断能在没有 H100、没有 232 GB 权重的机器上核实。我把能核实的那部分做成了三个可复现的小实验，并把不能核实的那部分明确列出来。</p>
+<p><strong>一句话结论</strong>：实验既没有推翻也没有证实文章的<strong>数字</strong>（规模差 6 个数量级），但验证了它的<strong>机制与边界</strong>，并且把两个原文只说「较小 / 不涵盖」的地方变成了可量化的数。</p>
+<h2>结论速览</h2>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>文章的论断</th><th>本实验的结论</th><th>判定</th></tr></thead><tbody><tr><td>1</td><td>「整数版本与真实浮点推理的差异处于较小的错误率之内」</td><td>成立，<strong>但前提是 logit margin 够大</strong>：margin ≥ 1 nat 时 int8 偏离率为 <strong>0%</strong>；margin &lt; 0.25 nat 时高达 <strong>19–31%</strong></td><td>支持（附条件）</td></tr><tr><td>2</td><td>「这不涵盖经过对抗性设计的提示」</td><td>成立，且<strong>代价远超直觉</strong>：只靠挑选提示，int8 偏离率从 <strong>2.6% → 46.5%</strong>（×18）</td><td>支持，比原文更严重</td></tr><tr><td>3</td><td>sumcheck 承载 90–95% 的交互轮次</td><td>完备性 <strong>200/200</strong>；作弊成功率 ≈ <strong>1/p</strong>；通信量比朴素做法小 <strong>4 个数量级</strong></td><td>支持</td></tr><tr><td>4</td><td>「证明简洁、验证便宜」</td><td>成立：m=20（104 万项）时证明 408 B、验证速度是重算的 <strong>131×</strong>；但 m &lt; 15 时验证反而更慢</td><td>支持（有交叉点）</td></tr><tr><td>5</td><td>「每份证明检查一个 token」</td><td>不是错误，但决定了检测概率：k=1 时覆盖率 <strong>0.1%</strong>；要检测 1% 篡改且达 99% 需查 <strong>377/1024</strong></td><td>原文未给此数字</td></tr><tr><td>6</td><td>110 tok/s、19 MB、70–95×、1600 万请求/承诺</td><td>—</td><td>本地无法验证</td></tr></tbody></table></div>
+<h2>方法边界（先说清楚什么没测）</h2>
+<div class="table-wrap"><table><thead><tr><th>文章中的东西</th><th>本地状态</th></tr></thead><tbody><tr><td>Llama 4 Maverick（400B，232 GB 权重）</td><td>没有。用 <strong>13.7 万参数</strong>的玩具 Transformer</td></tr><tr><td>H100 / 真实 zkSNARK 实现</td><td>没有。实验二只实现 <strong>sumcheck 单个原语</strong></td></tr><tr><td>真实文本分布</td><td>没有语料。用马尔可夫链合成</td></tr></tbody></table></div>
+<p>反向的一条约束很重要：<strong>这套量化设置对文章更有利</strong>——激活 scale 用 per-tensor 动态值、LayerNorm 的 γ/β 保留 float32（真实实现常用 int16）。所以测出的偏离率是<strong>真实部署的下界</strong>。</p>
+<h2>实验一：整数 vs 浮点，偏离率有多大</h2>
+<p>小型 decoder-only Transformer：2 层、d=64、4 头、ctx=32、词表 48，<strong>136,832 参数</strong>。整数管线把每个 matmul 的输入量化到 int8 栅格，权重按输出通道对称量化；贪心解码。</p>
+<p><strong>偏离率是「量化噪声 / margin」的函数，而 margin 取决于输入分布的熵</strong>，所以设两条语料对照：高熵（模型本来就犹豫，margin 中位数 0.581 nat）与低熵（模型高度自信，margin 中位数 1.473 nat）。每个 regime 6,144 个位置做 teacher-forced 比较；float32 vs float64 控制组序列不一致率为 0.0000。</p>
+<div class="table-wrap"><table><thead><tr><th>regime</th><th>权重</th><th>逐位置偏离率</th><th>序列不一致率（24 token）</th><th>首次偏离位置中位数</th></tr></thead><tbody><tr><td>高熵 K=6</td><td>int8</td><td><strong>7.85%</strong></td><td>84.4%</td><td>第 7 个 token</td></tr><tr><td>高熵 K=6</td><td>int4</td><td><strong>30.14%</strong></td><td>99.2%</td><td>第 2 个 token</td></tr><tr><td>低熵 K=2</td><td>int8</td><td><strong>2.05%</strong></td><td>40.2%</td><td>第 12 个 token</td></tr><tr><td>低熵 K=2</td><td>int4</td><td><strong>8.64%</strong></td><td>87.9%</td><td>第 6 个 token</td></tr></tbody></table></div>
+<h3>关键图景：偏离率由 margin 主导</h3>
+<div class="table-wrap"><table><thead><tr><th>margin 区间 (nats)</th><th>K=6 int8</th><th>K=6 int4</th><th>K=2 int8</th><th>K=2 int4</th></tr></thead><tbody><tr><td>[0, 0.25)</td><td><strong>30.76%</strong></td><td><strong>50.50%</strong></td><td><strong>19.08%</strong></td><td><strong>50.99%</strong></td></tr><tr><td>[0.25, 0.5)</td><td>3.35%</td><td>39.54%</td><td>1.84%</td><td>26.74%</td></tr><tr><td>[0.5, 1.0)</td><td>0.17%</td><td>27.97%</td><td>0.10%</td><td>6.87%</td></tr><tr><td>[1.0, 2.0)</td><td><strong>0%</strong></td><td>7.82%</td><td><strong>0%</strong></td><td>0.64%</td></tr><tr><td>≥ 3.0</td><td><strong>0%</strong></td><td><strong>0%</strong></td><td><strong>0%</strong></td><td><strong>0%</strong></td></tr></tbody></table></div>
+<blockquote><p><strong>本报告最有用的一个数字</strong>：int8 在 margin ≥ 1 nat 时偏离率<strong>精确为 0</strong>；4-bit 的噪声大约大一个量级，需要 margin ≳ 3 nats 才能压到 0。</p></blockquote>
+<h3>攻击者能把偏离率抬多高</h3>
+<p>攻击者只有查询权限（无梯度）：先在 8,192 条随机提示里挑 margin 最小的 512 条（best-of-N），再在 256 条上做爬山搜索，反复改写最后 1–2 个 token 最小化 margin（约 26 万次查询）。</p>
+<div class="table-wrap"><table><thead><tr><th>regime</th><th>权重</th><th>随机提示</th><th>best-of-8192</th><th>爬山</th><th>放大倍数</th></tr></thead><tbody><tr><td>高熵 K=6</td><td>int8</td><td>9.35%</td><td>46.29%</td><td><strong>53.12%</strong></td><td>×5.7</td></tr><tr><td>高熵 K=6</td><td>int4</td><td>32.10%</td><td>56.05%</td><td><strong>60.55%</strong></td><td>×1.9</td></tr><tr><td>低熵 K=2</td><td>int8</td><td><strong>2.58%</strong></td><td>28.91%</td><td><strong>46.48%</strong></td><td><strong>×18</strong></td></tr><tr><td>低熵 K=2</td><td>int4</td><td>9.48%</td><td>49.41%</td><td><strong>66.80%</strong></td><td>×7.0</td></tr></tbody></table></div>
+<p>margin 中位数从 1.41 → 0.0079（低熵 int8）。</p>
+<figure><a href="/assets/notes/flashprove-exp/fig1_divergence.png" target="_blank" rel="noopener"><img src="/assets/notes/flashprove-exp/fig1_divergence.png" alt="偏离率随 margin 的变化；攻击升级" loading="lazy" decoding="async"></a><figcaption>偏离率随 margin 的变化；攻击升级</figcaption></figure>
+<p><strong>这说明什么：</strong></p>
+<ul><li>文章的表述是准确的，但不完整。「较小的错误率」在<strong>高置信位置</strong>完全成立（实测 0%）；它没说的是：错误率主要由 margin 分布决定，而 margin 分布<strong>可以被输入选择</strong>。</li><li>「对抗性设计的提示」不是理论上的可能性：不需要权重、不需要梯度，只要能查询并挑提示，就能把 2.6% 抬到 46.5%。</li><li>对系统设计的直接含义：如果为了容忍诚实浮点服务而引入「容忍窗口」，窗口大小 ≈ 偏离率 × token 数，而这个量<strong>可以被对手放大 18 倍</strong>——窗口正是隐藏信息的地方。</li></ul>
+<h2>实验二：Sumcheck 站得住吗</h2>
+<p>被证明的计算：<code>C = Σ_{x ∈ {0,1}^m} A(x)·B(x)</code>（A、B 是 m 元多线性多项式）。标准 sumcheck 每轮证明者发次数 ≤ 2 的一元多项式，验证者检查 <code>g_i(0)+g_i(1) = 上一轮声明</code>，采样 r_i 后令声明 ← g_i(r_i)；末轮用 2 次预言机查询检查。IOP 里查询按单位代价计；真实系统用 Merkle 承诺实现。</p>
+<ul><li><strong>完备性</strong>：p=65,537 与 p=2³¹−1 下均 <strong>200/200（100%）</strong> 通过。</li><li><strong>可靠性</strong>：两种作弊者各 20,000 次，「整段平移」作弊全部被拒；「随机多项式」作弊的成功率随 p 下降：p=257 时 0.370%（理论上界 12/p=4.67%），p=65,537 时 0.005%，p=2³¹−1 时 0/20000。实测与 1/p 吻合得很好。</li></ul>
+<div class="table-wrap"><table><thead><tr><th>m</th><th>实例规模</th><th>证明大小（含 PCS）</th><th>朴素传表</th><th>通信比</th><th>验证耗时</th><th>重算耗时</th><th>加速</th></tr></thead><tbody><tr><td>8</td><td>256</td><td>168 B</td><td>2,048 B</td><td>12×</td><td>27.5 µs</td><td>0.01 ms</td><td><strong>0.2×</strong></td></tr><tr><td>12</td><td>4,096</td><td>248 B</td><td>32,768 B</td><td>132×</td><td>26.5 µs</td><td>0.02 ms</td><td><strong>0.6×</strong></td></tr><tr><td>16</td><td>65,536</td><td>328 B</td><td>524,288 B</td><td>1,598×</td><td>42.4 µs</td><td>0.31 ms</td><td>7.2×</td></tr><tr><td>18</td><td>262,144</td><td>368 B</td><td>2,097,152 B</td><td>5,699×</td><td>63.3 µs</td><td>3.92 ms</td><td>61.9×</td></tr><tr><td>20</td><td>1,048,576</td><td>408 B</td><td>8,388,608 B</td><td><strong>20,560×</strong></td><td>48.1 µs</td><td>6.29 ms</td><td><strong>130.7×</strong></td></tr></tbody></table></div>
+<p>两个观察：通信比随 m 指数增长（2^m / m），这就是「简洁性」的来源；但<strong>小实例上验证反而更慢</strong>（m=8 时 0.2×），交叉点在 <strong>m≈15</strong> 附近——简洁性是渐近性质，不是任何规模都成立。</p>
+<figure><a href="/assets/notes/flashprove-exp/fig3_sumcheck.png" target="_blank" rel="noopener"><img src="/assets/notes/flashprove-exp/fig3_sumcheck.png" alt="sumcheck 的简洁性与可靠性" loading="lazy" decoding="async"></a><figcaption>sumcheck 的简洁性与可靠性</figcaption></figure>
+<blockquote><p>小提醒：p=2³¹−1 那行 0/20000 只能给出 0.019% 的上界，<strong>无法用采样证明 128 比特安全</strong>。那个结论必须来自证明，不能来自实验。</p></blockquote>
+<h2>实验三：抽查覆盖率</h2>
+<p>文章写「每份证明检查一个 token」。这不是错误，但它决定了<strong>检测概率</strong>，而原文没给这个数字。设 N=1024 个 token、随机抽查 k 个位置：</p>
+<div class="table-wrap"><table><thead><tr><th>篡改比例 f</th><th>k=1</th><th>k=10</th><th>k=50</th><th>k=128</th><th>k=256</th><th>k=1024</th></tr></thead><tbody><tr><td>0.1%</td><td>0.1%</td><td>1.0%</td><td>4.9%</td><td>12.5%</td><td>25.0%</td><td>100%</td></tr><tr><td>1%</td><td>1.0%</td><td>9.4%</td><td>39.5%</td><td>73.9%</td><td>94.5%</td><td>100%</td></tr><tr><td>5%</td><td>5.0%</td><td>40.1%</td><td>92.7%</td><td>99.9%</td><td>100%</td><td>100%</td></tr><tr><td>10%</td><td>10.0%</td><td>65.2%</td><td>99.5%</td><td>100%</td><td>100%</td><td>100%</td></tr><tr><td>50%</td><td>50.0%</td><td>99.9%</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr></tbody></table></div>
+<p>要达到 99% 检测概率：1 个 token 被篡改需查 <strong>1014/1024</strong>（99.0%），10 个 token 需 <strong>377</strong>（36.8%），5% 需 <strong>87</strong>，10% 需 <strong>43</strong>，50% 需 <strong>7</strong>。</p>
+<p><strong>前提条件：抽查位置必须对攻击者不可预测。</strong> 若验证者永远检查同一个固定位置，攻击者只要避开它，检测概率恒为 0。</p>
+<p>换个角度看吞吐：每份证明只查 1 个 token → 110 tok/s，但 1024 token 回复的覆盖率只有 <strong>0.10%</strong>；每个 token 都查 → 39.1 tok/s（只降 64%），覆盖率 100%。<strong>2.8 倍的代价换 1000 倍的覆盖率</strong>——从审计角度，这笔交换几乎总是值得的。</p>
+<figure><a href="/assets/notes/flashprove-exp/fig2_detection.png" target="_blank" rel="noopener"><img src="/assets/notes/flashprove-exp/fig2_detection.png" alt="抽查覆盖率" loading="lazy" decoding="async"></a><figcaption>抽查覆盖率</figcaption></figure>
+<h2>对文章表述的三处建议</h2>
+<div class="table-wrap"><table><thead><tr><th>原文表述</th><th>建议改法</th><th>依据</th></tr></thead><tbody><tr><td>「差异处于较小的错误率之内」</td><td>「在 logit margin ≥ 1 nat 的位置上差异为零；在 near-tie 位置可达 20% 以上。整体错误率取决于 margin 分布。」</td><td>实验一</td></tr><tr><td>「这不涵盖经过对抗性设计的提示」</td><td>补一个量级：「低成本提示搜索（约 10⁵–10⁶ 次查询）可将偏离率放大 5–20 倍。」</td><td>实验一</td></tr><tr><td>「每份证明检查一个 token」</td><td>补上检测概率，并明确「检查位置由验证者随机选取」是安全前提。</td><td>实验三</td></tr></tbody></table></div>
+<p>同时，实验二<strong>支持</strong>了文章最核心的技术判断：sumcheck 的完备性、可靠性、简洁性在玩具规模上都成立，且数值行为与理论一致。</p>
+<h2>本报告自身的局限</h2>
+<ol><li><strong>玩具模型 137k 参数 vs 真实 400B</strong>：相差 6 个数量级。margin 的绝对值不可直接比较，只有<strong>机制</strong>（偏离率 ∝ 量化噪声 / margin）可迁移。</li><li><strong>合成语料不是自然语言</strong>：马尔可夫链的 margin 分布比真实 LLM 平坦，实测偏离率可能偏高。</li><li><strong>整数管线是模拟，不是真实 int8 kernel</strong>：差「累加器舍入」与「静态标定 scale」两点，方向都是让我们偏保守。</li><li><strong>实验二只实现了 sumcheck 一个原语</strong>：真实系统还有 IOP 组合、Merkle 承诺等，一个都没测。</li><li><strong>实验三是纯概率计算</strong>，不是系统测试。</li><li><strong>攻击者模型是简化的</strong>：只改最后 1–2 个 token，没有用梯度、没有用 GCG 类通用对抗后缀，所以攻击效果应是下界。</li></ol>
+<hr>
+<blockquote><p>文章说「整数证明的是和线上模型很接近但不一样的东西」，<strong>这句话是对的，而且比它自己说的更值得担心</strong>：在模型有把握的地方，两者确实分毫不差（实测 0%）；但在模型犹豫的地方，两者会给出不同的 token，而<strong>「哪里犹豫」是可以被攻击者选出来的</strong>——2.6% 能被抬到 46.5%，代价是约 26 万次查询。</p></blockquote>
+<blockquote><p>这不否定可证明推理的价值：实验二显示它的密码学底座是结实的。但它说明，<strong>「证明的是哪个模型」和「证明覆盖了哪些位置」是两个必须一起回答的问题</strong>。</p></blockquote>
+      </div>
+      
+      <a class="back" href="index.html">← 全部笔记</a>
+    </article>
+    <footer class="foot">
+      <p>© <span id="year">2026</span> 祝蕊</p>
+      <p>最后更新 2026.12.15</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/js/main.js?v=661e4a6b"></script>
+<script src="../assets/js/weather.js?v=661e4a6b"></script>
+<script src="../assets/js/daynight.js?v=661e4a6b"></script>
+<script src="../assets/js/leaves.js?v=661e4a6b"></script>
+<script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+</body>
+</html>

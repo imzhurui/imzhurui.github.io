@@ -79,6 +79,27 @@
     <h1 class="page-title">写过的字</h1>
     <p class="lede">读书笔记、课程里的推导、想不明白的问题。按主题分组，不按时间。</p>
       <section class="note-group">
+        <h2 class="tag-head">实验报告<span>4</span></h2>
+<ul class="posts">
+        <li><a class="post" href="../notes/backlight-chat-lab.html">
+          <span class="date">2026.12.15</span>
+          <span><h3>后台探照灯 · 小忆：一个能看见后台的聊天网站</h3><p>左边是聊天窗口，右边是同一句话在后台留下的六种痕迹——编码、向量、大脑、缓存、日志与数据库、密文。本地跑真实开源模型，也能切到实验室 GPU 服务器上的 7B 模型。</p></span>
+        </a></li>
+        <li><a class="post" href="../notes/secret-sharer-exposure-lab.html">
+          <span class="date">2026.12.14</span>
+          <span><h3>模型记住了多少隐私：Secret Sharer 暴露度实验室</h3><p>用 canary + 暴露度把「模型记住了多少」变成一个比特数：裸模型 64/64 满分，只做裁剪完全无效，DP-SGD（ε=8）把均值压下 86% 却仍留一条满分 canary。</p></span>
+        </a></li>
+        <li><a class="post" href="../notes/flashprove-experiments.html">
+          <span class="date">2026.11.26</span>
+          <span><h3>FlashProve 小实验验证报告：可证明推理的三处边界</h3><p>没有 H100、没有 400B 权重，就用 13.7 万参数的玩具模型验证 FlashProve 的机制与边界：margin ≥ 1 nat 时 int8 偏离率为 0，但攻击者挑提示能把 2.6% 抬到 46.5%；sumcheck 完备性 200/200；抽查 1 个 token 的覆盖率只有 0.1%。</p></span>
+        </a></li>
+        <li><a class="post" href="../notes/agent-privacy-experiments.html">
+          <span class="date">2026.11.26</span>
+          <span><h3>个人 AI Agent 小实验验证报告：五条主张的本地核实</h3><p>「把计算靠近数据」成立：原始记录出域 0 条；「最小分组即保护」不成立：差分攻击 100% 还原个体；DP 的误差与 1/ε 成正比获实证；最小权限把注入严重度从 16 压到 0，但误伤 30% 正常请求；多智能体要赢，路由准确率需超过 0.64。</p></span>
+        </a></li>
+      </ul>
+      </section>
+      <section class="note-group">
         <h2 class="tag-head">论文笔记<span>2</span></h2>
 <ul class="posts">
         <li><a class="post" href="../notes/google-pha-agent.html">
