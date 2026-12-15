@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="网络安全九章" class="hero-art" role="img" viewBox="0 0 300 300">
+  <defs>
+    <linearGradient id="lgb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="300">
+      <stop offset="0" stop-color="#2f5fd8"/>
+      <stop offset="1" stop-color="#6d4bd8"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#lgb)" stroke-width="2" opacity=".55">
+    <path d="M72 72 H228 M72 150 H228 M72 228 H228"/>
+    <path d="M72 72 V228 M150 72 V228 M228 72 V228"/>
+  </g>
+  <g fill="url(#lgb)">
+    <circle cx="72" cy="72" r="9"/><circle cx="150" cy="72" r="9"/><circle cx="228" cy="72" r="9"/>
+    <circle cx="72" cy="150" r="9"/><circle cx="150" cy="150" r="13"/><circle cx="228" cy="150" r="9"/>
+    <circle cx="72" cy="228" r="9"/><circle cx="150" cy="228" r="9"/><circle cx="228" cy="228" r="9"/>
+  </g>
+  <circle cx="150" cy="150" fill="none" r="26" stroke="url(#lgb)" stroke-width="2" opacity=".6"/>
+</svg>
