@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网络安全 第 4 章 · 传输层安全精讲 · 祝蕊</title>
+<meta name="description" content="TCP 三次握手、端口扫描的几种手法、SYN Flood 与 SYN Cookie、会话劫持与 IPID 侧信道、反射放大。">
+<meta name="theme-color" content="#fbfbfa">
+<meta property="og:type" content="website">
+<meta property="og:title" content="网络安全 第 4 章 · 传输层安全精讲 · 祝蕊">
+<meta property="og:description" content="TCP 三次握手、端口扫描的几种手法、SYN Flood 与 SYN Cookie、会话劫持与 IPID 侧信道、反射放大。">
+<link rel="canonical" href="https://imzhurui.github.io/notes/netsec-ch4.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/style.css?v=4ffb4092">
+<script>
+  (function () {
+    try {
+      var mo = new Date().getMonth() + 1;
+      var se = mo < 3 ? 'winter' : mo < 6 ? 'spring' : mo < 9 ? 'summer' : mo < 12 ? 'autumn' : 'winter';
+      var savedSe = localStorage.getItem('season');
+      if (savedSe && ['spring', 'summer', 'autumn', 'winter'].indexOf(savedSe) >= 0) se = savedSe;
+      document.documentElement.dataset.season = se;
+      var hh = new Date().getHours();
+      document.documentElement.dataset.phase =
+        (hh >= 6 && hh < 17) ? 'day' : (hh >= 17 && hh < 19) ? 'dusk' :
+        (hh >= 19 && hh < 23) ? 'night' : 'late';
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<canvas id="leaves" aria-hidden="true"></canvas>
+<div class="progress" aria-hidden="true"></div>
+<div class="timeveil" aria-hidden="true"></div>
+<div class="frame">
+  <aside class="side">
+    <div>
+      <p class="kicker">个人主页</p>
+      <p class="brand"><a href="../index.html">祝蕊</a></p>
+      <p class="role">山东大学 · 网络空间安全学院 · 密码科学与技术 2024 级</p>
+      <nav class="nav" aria-label="主导航">
+      <a href="../research.html"><span>01</span>研究</a>
+      <a href="../notes/index.html" aria-current="page"><span>02</span>笔记</a>
+      <a href="../reading.html"><span>03</span>在读</a>
+      <a href="../about.html"><span>04</span>关于</a>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <a href="mailto:1702732426@qq.com">1702732426@qq.com</a>
+      <a href="https://github.com/imzhurui" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button class="layers-toggle" type="button">氛围</button>
+      <div class="layers-panel" hidden>
+        <p class="layer-row"><span class="layer-key">季节</span>
+          <button class="opt" type="button" data-layer="season" data-value="spring">春</button>
+          <button class="opt" type="button" data-layer="season" data-value="summer">夏</button>
+          <button class="opt" type="button" data-layer="season" data-value="autumn">秋</button>
+          <button class="opt" type="button" data-layer="season" data-value="winter">冬</button>
+        </p>
+        <p class="layer-row"><span class="layer-key">昼夜</span>
+          <button class="opt" type="button" data-layer="phase" data-value="day">白天</button>
+          <button class="opt" type="button" data-layer="phase" data-value="dusk">黄昏</button>
+          <button class="opt" type="button" data-layer="phase" data-value="night">夜间</button>
+          <button class="opt" type="button" data-layer="phase" data-value="late">深夜</button>
+        </p>
+        <p class="layer-row"><span class="layer-key">天气</span>
+          <button class="opt" type="button" data-layer="weather" data-value="sunny">晴</button>
+          <button class="opt" type="button" data-layer="weather" data-value="cloudy">多云</button>
+          <button class="opt" type="button" data-layer="weather" data-value="overcast">阴</button>
+          <button class="opt" type="button" data-layer="weather" data-value="rain">雨</button>
+          <button class="opt" type="button" data-layer="weather" data-value="snow">雪</button>
+        </p>
+        <button class="layer-auto" type="button">回到自动</button>
+      </div>
+    </div>
+  </aside>
+  <main class="main" id="main">
+    <article>
+      <header class="article-header">
+        <p class="meta">2026 年 12 月 15 日 · 完成</p>
+        <h1>网络安全 第 4 章 · 传输层安全精讲</h1>
+        <p class="article-tags">网络安全</p>
+      </header>
+      <div class="prose">
+<p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
+<h3>本章要回答的两个问题</h3>
+<p>这一章从两个朴素的问题出发：<strong>TCP 的报文格式是什么样、连接怎么建立？UDP 的报文格式是什么样、有什么特性？</strong></p>
+<p>前者是理解后面所有攻击的地基——三次握手、序列号、窗口、状态机全在 TCP 头里；后者则解释了为什么 UDP 能被拿去做扫描和反射放大。本章的落点不在协议本身，而在于：<strong>协议的哪些"信任假设"被攻击者利用了</strong>。</p>
+<h3>一、TCP 报文格式：每个字段都在为"可靠"服务</h3>
+<p>TCP 是面向连接的可靠传输协议。它的头部字段可以分成三组：</p>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>位数</th><th>作用</th></tr></thead><tbody><tr><td>源端口 / 目标端口</td><td>16 / 16</td><td>标识发送方和接收方的应用程序端口</td></tr><tr><td>序列号</td><td>32</td><td>给发送的每个字节编号，确保传输的顺序性与可靠性</td></tr><tr><td>确认序列号</td><td>32</td><td>告诉对方"我期望收到的下一个序列号"，通常是收到数据字节序列号 +1</td></tr><tr><td>数据偏移</td><td>4</td><td>指示数据从 TCP 段开头算起的偏移量，以 32 位字为单位，通常等于 TCP 头部长度</td></tr><tr><td>控制位 / 标志位</td><td>8</td><td>SYN、ACK、FIN、RST、PSH、URG 等，决定该报文的语义</td></tr><tr><td>窗口大小</td><td>16</td><td>流量控制：接收方告诉发送方当前能接受的最大数据量</td></tr><tr><td>校验和</td><td>16</td><td>检测头部和数据在传输中是否出错</td></tr><tr><td>紧急指针</td><td>16</td><td>仅当 URG 置位时有效，指出紧急数据的结束位置</td></tr><tr><td>选项</td><td>可变</td><td>协商 MSS、窗口扩大因子、时间戳等</td></tr></tbody></table></div>
+<p><strong>为什么序列号是攻击的总根源</strong>：TCP 的设计者假定"攻击者不在链路中间、无法猜到当前会话的序列号"。一旦这个前提被打破——序列号可预测——攻击者就能伪造报文注入连接，劫持或重置整个会话。本章后面的会话劫持、RST 注入、IPID 侧信道，全部建立在这一条之上。</p>
+<blockquote><p>✍️ 六组字段：<strong>端口 / 序列号 / 确认号 / 标志位 / 窗口 / 校验和</strong>。序列号 32 位给每个字节编号，<strong>序列号可预测是本章所有攻击的总根源</strong>。</p></blockquote>
+<h3>二、三次握手：连接是怎么建立的</h3>
+<p>三次握手的本质是<strong>双方各自确认"对方的发送和接收能力都正常"，并交换初始序列号（ISN）</strong>。</p>
+<ul><li><strong>第一次握手</strong>：客户端发 SYN=1 的报文，序列号设为随机值 X，作为本次数据流的起始序号。</li><li><strong>第二次握手</strong>：服务器回 SYN-ACK（SYN 和 ACK 都置 1），自己生成随机序列号 Y，确认号设为 X+1——意思是"我收到了你的 X，下一个请给我 X+1"。</li><li><strong>第三次握手</strong>：客户端回 ACK，序列号 X+1，确认号 Y+1——"我收到了你的 Y，下一个请给我 Y+1"。</li></ul>
+<p><strong>关键记忆点</strong>：确认号永远等于"期望对方下一个发的序号" = 对方的序列号 +1。SYN Flood 攻击正是卡在"第三次握手永远不来"。</p>
+<blockquote><p>✍️ ① SYN,Seq=<strong>X</strong> → ② SYN-ACK,Seq=<strong>Y</strong>,Ack=<strong>X+1</strong> → ③ ACK,Seq=X+1,Ack=<strong>Y+1</strong>。口诀：<strong>确认号=对方序列号+1</strong>。</p></blockquote>
+<h3>三、传输窗口：效率与可靠性的平衡</h3>
+<p>如果上一个分组必须收到确认才发下一个，信道大部分时间在等待，效率极低。<strong>传输窗口</strong>允许发送方在收到确认之前连续发送多个报文，显著提高吞吐。</p>
+<ul><li><strong>发送窗口</strong>：由接收方通告的窗口大小决定，是发送方"未确认就能发"的最大数据量。</li><li><strong>接收窗口</strong>：接收方根据自己的缓冲区大小通告能接收的数据量。</li></ul>
+<p>例子：收到 ACK=28 表示接收方已收到 26、27 号分组，于是 41、42 号分组进入窗口可以发送。这就是滑动窗口——窗口随确认号前移。</p>
+<blockquote><p>✍️ 滑动窗口让发送方<strong>不待确认就连发多个包</strong>，提高效率。收到 ACK=28 说明 26、27 已收，窗口前移。</p></blockquote>
+<h3>四、TCP 状态机与 socket 编程</h3>
+<p>TCP 通信双方要经历<strong>连接建立、数据传输、连接终止</strong>三个阶段，每时刻处于某个状态，根据当前状态和收到的报文做状态转换，这就是<strong>有限状态机（FSM）</strong>。SYN_RCVD、ESTABLISHED、FIN_WAIT 这些都是状态名。</p>
+<p>对应的 socket 编程接口：</p>
+<div class="table-wrap"><table><thead><tr><th>步骤</th><th>客户端</th><th>服务器</th></tr></thead><tbody><tr><td>1</td><td><code>socket()</code> 创建套接字（TCP 用 SOCK_STREAM，UDP 用 SOCK_DGRAM）</td><td><code>socket()</code> 创建套接字</td></tr><tr><td>2</td><td><code>connect()</code> 发起 TCP 连接（触发三次握手）</td><td><code>bind()</code> 绑定端口号，告诉 OS 用哪个端口接收</td></tr><tr><td>3</td><td><code>send()</code> / <code>recv()</code> 收发数据</td><td><code>listen()</code> 监听，等待连接请求</td></tr><tr><td>4</td><td>—</td><td><code>accept()</code> 从队列取出一个连接，创建新 socket</td></tr><tr><td>5</td><td>—</td><td><code>fork()</code> 复制进程，父进程继续监听、子进程处理连接，从而支持多连接</td></tr></tbody></table></div>
+<p><strong>listen 的第二个参数</strong>是等待队列能存放的连接数；队列被占满时，后续连接请求可能被忽略——这恰恰是后面 Mitnick 攻击能让可信客户端"不捣乱"的关键条件。</p>
+<blockquote><p>✍️ 状态机：建立→传输→终止。socket 客户端 socket→connect→send/recv；服务端 socket→<strong>bind→listen→accept</strong>→<strong>fork</strong> 支持多连接；listen 第二参=等待队列长度。</p></blockquote>
+<h3>五、UDP：无连接、低延迟、不可靠</h3>
+<p>UDP（用户数据报协议）面向无连接，提供简单、低延迟的传输，适用场景：</p>
+<ul><li>实时音视频（要求快，可容忍部分丢包）</li><li>广播和多播（同一数据发给多个接收者）</li><li>简单查询协议（如 DNS，无需事先建连接）</li></ul>
+<p><strong>UDP 头部固定 8 字节，只有 4 个字段</strong>：源端口、目的端口、长度（整个报文长度，最小 8）、校验和（检测传输损坏，可选但多数应用会用）。</p>
+<p>对比 TCP，UDP 没有序列号、确认号、窗口、连接状态——<strong>没有连接，也就没有"半开连接"资源可耗，但有"无连接"带来的反射放大空间</strong>。</p>
+<blockquote><p>✍️ 头部<strong>固定 8 字节、4 字段</strong>（源端口/目的端口/长度/校验和）。无连接所以低延迟，也<strong>没有半开连接可耗，但留下反射放大空间</strong>。</p></blockquote>
+<h3>六、端口：应用进程的门牌号</h3>
+<p>端口是操作系统层面的连接端点，用来区分收到的报文该交给哪个应用。TCP/UDP 会话用<strong>五元组</strong>唯一标识：</p>
+<blockquote><p><strong>〈源地址，目的地址，源端口，目的端口，协议〉</strong></p></blockquote>
+<p>端口号是 16 位数字，范围 0–65535。RFC 1340 的分配策略：</p>
+<div class="table-wrap"><table><thead><tr><th>类别</th><th>范围</th><th>说明</th></tr></thead><tbody><tr><td>保留端口</td><td>0</td><td>不可用</td></tr><tr><td>知名端口</td><td>1–1023</td><td>由 IANA 分配，通常只有系统或特权用户程序能用（如 80、21、514）</td></tr><tr><td>注册端口</td><td>1024–49151</td><td>用于特定服务和应用程序</td></tr><tr><td>动态 / 私有端口</td><td>49152–65535</td><td>客户端临时使用</td></tr></tbody></table></div>
+<blockquote><p>✍️ 端口 16 位、范围 <strong>0–65535</strong>；知名端口 1–1023（IANA 分配，需特权）。五元组=<strong>源IP,目的IP,源端口,目的端口,协议</strong> 唯一标识会话。</p></blockquote>
+<h3>七、攻击面总览：本章四大战场</h3>
+<p>课件把传输层的攻击归为四大类，本章后续全部围绕它们展开：</p>
+<ul><li><strong>TCP/UDP 端口扫描与资产探查</strong>——摸清对面开着什么服务</li><li><strong>TCP SYN Flood 攻击与防范</strong>——耗光连接资源</li><li><strong>TCP 会话的重置与劫持</strong>——利用可预测序列号接管连接</li><li><strong>反射放大攻击</strong>——借第三方放大器放大流量</li></ul>
+<blockquote><p>✍️ 四大战场：<strong>端口扫描、SYN Flood、会话劫持/RST、反射放大</strong>——分别冲着标志位/IPID、半开连接、可预测序列号、伪造源地址来。</p></blockquote>
+<h3>八、端口扫描：从"全连接"到"无连接"</h3>
+<h4>8.1 全连接扫描 vs 半连接扫描</h4>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>做法</th><th>特点</th></tr></thead><tbody><tr><td>TCP 全连接扫描</td><td>完成完整三次握手</td><td>准确，但效率低，且<strong>会留下明显的连接日志</strong></td></tr><tr><td>TCP 半连接扫描（SYN 扫描）</td><td>只发 SYN，收到 SYN-ACK 就判定开放，随即发 RST 断开</td><td>速度快，有一定隐蔽性（不完成连接，日志较少）</td></tr></tbody></table></div>
+<h4>8.2 隐蔽扫描家族：靠"非法标志组合"探测</h4>
+<p>这些扫描的共同思路：<strong>发送不合法的标志位组合，利用 RFC 规定"开放端口忽略异常包、关闭端口回 RST"的差异来判断</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th>扫描类型</th><th>发送的包</th><th>端口开放</th><th>端口关闭</th></tr></thead><tbody><tr><td>TCP Maimon</td><td>FIN + ACK</td><td>忽略（无响应）</td><td>回 RST</td></tr><tr><td>TCP Null</td><td>不带任何标志（全 0）</td><td>无响应或被过滤</td><td>回 RST</td></tr><tr><td>TCP FIN</td><td>只置 FIN</td><td>无响应或 ICMP 错误</td><td>回 RST</td></tr><tr><td>TCP Xmas</td><td>FIN + PSH + URG（像圣诞树）</td><td>无响应或被过滤</td><td>回 RST</td></tr><tr><td>UDP 扫描</td><td>空的 UDP 请求</td><td>收到响应报文</td><td>收到 ICMP 端口不可达</td></tr></tbody></table></div>
+<p><strong>记忆口诀</strong>：除了 UDP 扫描是"有响应=开放"，其余异常标志扫描一律是"<strong>无响应=开放，回 RST=关闭</strong>"。</p>
+<h4>8.3 空闲扫描（Idle Scan / 僵尸扫描）：借刀杀人</h4>
+<p>这是最隐蔽的一种——<strong>攻击者全程不与目标直接通信，借一台"空闲主机"的 IPID 当测谎仪</strong>。</p>
+<p>四步流程：</p>
+<ul><li><strong>探测初始 IPID</strong>：向空闲主机 C 发 ICMP 请求，从响应记录它的 IPID。</li><li><strong>伪造源地址发 SYN</strong>：把源 IP 伪造成 C，向目标 B 的待测端口发 SYN。</li><li><strong>观察 IPID 变化</strong>：端口开放则 B 向 C 回 SYN-ACK，C 莫名其妙收到连接请求会回 RST，IPID +1；端口关闭则 B 回 RST，C 收到 RST 不回应，IPID 不变。</li><li><strong>再次探测 IPID</strong>：比较前后变化——<strong>+2 说明开放，不变说明关闭</strong>。</li></ul>
+<p><strong>前提与局限</strong>：空闲主机必须真的空闲、且 IPID 全局递增。现代系统多数用随机数或基于哈希的 IPID，这种扫描越来越难实现。</p>
+<h4>8.4 两种速率限制型隐蔽扫描</h4>
+<ul><li><strong>TCP RST 速率限制</strong>：操作系统的 TCP 栈短时间内能发的 RST 数量有限。攻击者观察空闲主机"是否还发得出 RST"，间接判断它是否收到目标的 SYN-ACK，从而推断端口状态。</li><li><strong>IPv6 IPID 速率限制</strong>：IPv6 下观察目标系统 IPID 变化推断端口状态，有一定隐蔽性。</li></ul>
+<blockquote><p>✍️ RST 速率限制：看空闲主机还发不发得出 RST；IPv6 IPID 速率限制：看 IPID 变化。都是间接推断端口状态。</p></blockquote>
+<blockquote><p>✍️ 借空闲主机 IPID 当测谎仪：伪造源 IP=C 发 SYN，再探测 IPID——<strong>+2=开放，不变=关闭</strong>。前提：主机真空闲且 IPID 全局递增（现代多随机化，已难实现）。</p></blockquote>
+<blockquote><p>✍️ 全连接=完整握手、准确但<strong>留明显日志</strong>；半连接(SYN)=收到 SYN-ACK 就判开放并发 RST，<strong>快且隐蔽</strong>。</p></blockquote>
+<blockquote><p>✍️ 异常标志扫描（Null/FIN/Xmas/Maimon）：<strong>无响应=开放，回 RST=关闭</strong>；<strong>UDP 扫描相反</strong>：有响应=开放，ICMP 不可达=关闭。</p></blockquote>
+<h3>九、指纹识别：你是谁，从包的细节里看出来</h3>
+<p>不同设备、系统、软件在通信时表现出细微差异，这些独特特性就是<strong>指纹（Fingerprint）</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th>类别</th><th>做法</th><th>典型特征</th></tr></thead><tbody><tr><td>被动 TCP/IP 栈指纹</td><td>只监听流量，不发包</td><td>看 SYN/SYN-ACK/RST 中的 <strong>TTL、Window Size、IPID、TCP 选项顺序</strong>；Windows 初始 TTL 多为 128，Unix 类多为 64</td></tr><tr><td>被动应用层/浏览器指纹</td><td>只监听</td><td>HTTP headers（User-Agent、Accept 等）、Cookie 特征、TLS 指纹、DNS 查询模式</td></tr><tr><td>主动 TCP/IP 栈探测</td><td>发特殊构造的包，比对指纹库</td><td>改变 flags、选项、分片、端口，看响应差异；Nmap 是著名实现</td></tr><tr><td>主动应用横幅/版本探测</td><td>连服务端口读 banner</td><td>SSH、HTTP、FTP 等的版本字符串，简单但易被管理员改掉或禁用</td></tr></tbody></table></div>
+<blockquote><p>✍️ 被动=只监听不发包；主动=发特殊包看响应。关键数字：<strong>TTL Windows 通常 128、Unix 类通常 64</strong>；主动栈探测代表工具=Nmap。</p></blockquote>
+<h3>十、SYN Flood：用"半开连接"耗死服务器</h3>
+<h4>10.1 攻击原理与历史</h4>
+<p>1996 年，反垃圾邮件公司遭遇 SYN Flood；Panix 因攻击无法正常提供服务（NYT 报道）；CERT 发布 CA-1996-21 安全公告。</p>
+<p>攻击过程：攻击者发大量 TCP SYN；受害者回复 SYN-ACK 并维护<strong>半连接状态（SYN_RCVD）</strong>等待第三个 ACK；攻击者<strong>永远不发第三次握手</strong>，不断重复，直到受害者的连接资源耗尽，正常用户拿不到服务。</p>
+<p><strong>观察方法</strong>：在受害者主机上 <code>netstat -ant</code>，看到大量 <strong>SYN_RCVD</strong> 状态就说明半开连接资源承压。</p>
+<h4>10.2 防御一：入口过滤 BCP 38</h4>
+<p><strong>BCP 38 / RFC 2827</strong>：在网络入口检查源地址，限制客户只能使用自己所属的网段，从源头阻断地址欺骗。RFC 4987 把它列为缓解 SYN Flood 的措施。</p>
+<p><strong>现实困境</strong>（CAIDA Spoofer 测量）：大量网络仍允许源地址欺骗，分可伪造、部分可伪造、已阻止几类——<strong>不能假设伪造源流量已被普遍阻断</strong>，所以还需要主机侧的防御。</p>
+<h4>10.3 防御二：Backlog / 定时器 / SYN Cache</h4>
+<p>三条思路可以组合：</p>
+<ul><li><strong>扩大容量</strong>：增加 Backlog，容纳更多半开连接（但资源占用也上升）。</li><li><strong>加快回收</strong>：缩短 SYN-RECEIVED 定时器，及时回收最旧的半开 TCB。</li><li><strong>降低单次成本</strong>：SYN Cache 只保存必要信息；SYN Cookie 在握手完成前根本不保存完整状态。</li></ul>
+<h4>10.4 防御三：SYN Cookie（核心考点）</h4>
+<p><strong>SYN Cookie（D. J. Bernstein，1996）</strong> 的思想是<strong>无状态连接验证</strong>：把原本要存在内存里的半开连接状态，编码进发给客户端的序列号里。</p>
+<p>五步流程：</p>
+<ul><li>服务器收到 SYN 包。</li><li>根据 SYN 内容（源 IP、源端口、目的 IP、目的端口、序列号）用服务器密钥算出 <strong>cookie 值</strong>。</li><li>把 cookie 作为 SYN-ACK 的<strong>初始序列号</strong>发给客户端。</li><li>客户端回 ACK 后，提取确认号，<strong>ACK-1 与重算的 cookie 相等</strong>即验证通过。</li><li>验证通过才分配资源、建立连接。</li></ul>
+<p><strong>为什么有效</strong>：SYN Cookie 取消了服务器为保存半开状态所需的存储，把状态藏在序列号/确认号里；它<strong>不改变 TCP 连接过程</strong>，只是避免大量半开连接消耗资源，因此无需修改 TCP 协议基础就能抵御泛洪。</p>
+<blockquote><p>✍️ <strong>无状态验证</strong>：把半开状态编码进序列号——用密钥算 cookie 作 SYN-ACK 序号，<strong>收到 ACK 后验证 ACK-1==重算的 cookie</strong> 才建连。不改 TCP 协议即可抗洪泛。</p></blockquote>
+<blockquote><p>✍️ BCP 38/RFC 2827 在入口检查源地址、挡地址欺骗。但 CAIDA 测量显示<strong>大量网络仍允许欺骗</strong>，不能假设已被普遍阻断。</p></blockquote>
+<blockquote><p>✍️ 三招：扩 Backlog 容量、缩短 SYN-RECEIVED 定时器快回收、SYN Cache 只存必要信息降成本。可组合。</p></blockquote>
+<blockquote><p>✍️ 发大量 SYN，受害者回 SYN-ACK 并进入 <strong>SYN_RCVD</strong> 半开态，攻击者<strong>永远不发第三次握手</strong>，耗尽资源。看状态用 netstat -ant。</p></blockquote>
+<h3>十一、TCP 会话劫持：序列号可预测就有的一切</h3>
+<h4>11.1 前提：序列号预测的根源</h4>
+<p>TCP 的设计者假定攻击者无法获知或猜到当前会话的序列号。但 1981 年 RFC 793 之后，多数操作系统用<strong>全局线性增长</strong>的初始序列号（ISN）——由一个全局时钟发生器产生。<strong>攻击者先建一个连接拿到当前 ISN，就能预测下一个连接的序列号</strong>。这引发了 Morris-1988、Mitnick-1994 等著名事件。</p>
+<p>1985 年 Robert Morris 在《A Weakness in the 4.2BSD Unix TCP/IP Software》中指出：4.2BSD 的 ISN <strong>每秒增加 128，每新建一条连接增加 64</strong>，采样几次就能推测后续值。</p>
+<h4>11.2 劫持过程与 Telnet 命令注入</h4>
+<p>一旦掌握序列号，攻击者就能伪造报文注入恶意内容、接管连接。以 Telnet 为例：插入恶意报文让主机执行<strong>反弹 Shell</strong> 命令，从而接管服务器；同时恶意报文扰乱正常通信，使客户端和服务器无法继续对话。</p>
+<h4>11.3 关键一步：让可信客户端不产生 RST</h4>
+<p>真实客户端收到意外的 SYN-ACK 会发 RST，破坏伪造连接。Mitnick 攻击的破解办法：</p>
+<ul><li><strong>RST 来源</strong>：真实客户端没有该连接，收到意外 SYN-ACK 就复位。</li><li><strong>旧实现的条件</strong>：监听端口的<strong>等待队列填满</strong>时，可能忽略后续进入的请求。</li><li><strong>攻击步骤</strong>：<strong>先用 SYN Flood 占满可信客户端 21 端口的队列</strong>，让它对伪造握手"沉默"，再冒充它的地址发起连接。</li></ul>
+<p>完整复盘：先占满可信客户端 21 端口队列，再伪装客户端以源端口 21 连接服务端 514 端口，预测序号、完成确认并提交数据。</p>
+<h4>11.4 改进与残存风险：IPID 侧信道</h4>
+<p>1996 年 RFC 1948 引入 ISN 随机化，2012 年 RFC 6528 更新规范。但风险没有完全消除——2007 年《Phrack》指出，利用 <strong>IPID 侧信道</strong>仍能预测 TCP 序列号。</p>
+<p>原理：RFC 规定收到序列号/确认号错误的 TCP 报文时会回一个 ACK 明确正确的值。攻击者伪造源地址发探测报文，通过观察对端 <strong>IPID 变化</strong>判断猜测是否正确：</p>
+<p><strong>记忆点</strong>：这里的 IPID 侧信道和空闲扫描同源——都是"从 IPID 变化读出秘密"，只是空闲扫描用它判断端口，这里用它验证序列号猜测。</p>
+<blockquote><p>✍️ RFC 1948/6528 引入 ISN 随机化，但 <strong>IPID 侧信道</strong>仍可预测：序列号猜对→客户端不回 ACK、IPID 不变；猜错→回 ACK、IPID +1。</p></blockquote>
+<blockquote><p>✍️ RFC 793 后 ISN 用<strong>全局线性递增</strong>，先建连接采样即可预测下一个。4.2BSD：<strong>每秒+128、每连接+64</strong>；引发 Morris-1988、Mitnick-1994。</p></blockquote>
+<blockquote><p>✍️ 掌握序列号→伪造报文注入连接→Telnet 中执行<strong>反弹 Shell</strong> 接管服务器，同时扰乱正常通信使其无法继续。</p></blockquote>
+<blockquote><p>✍️ 真实客户端收到意外 SYN-ACK 会回 RST 破坏伪造连接。破解：<strong>先用 SYN Flood 占满其 21 端口等待队列</strong>，让它沉默，再冒充它连接。</p></blockquote>
+<h3>十二、RST 注入：比劫持更简单的状态干扰</h3>
+<p>掌握序列号后，除了劫持，还能做更直接的状态干扰：攻击者伪造源 IP（受害者地址），在正常流量中注入一个 <strong>RST 报文</strong>，强制断开连接。这不需要维持会话，干扰性极强。</p>
+<blockquote><p>✍️ 掌握序列号后，伪造受害者源 IP 注入一个 <strong>RST 报文</strong>强制断开连接——不必维持会话，干扰性极强。</p></blockquote>
+<h3>十三、反射放大攻击：借刀 + 放大</h3>
+<h4>13.1 原理：反射与放大两个动作</h4>
+<p>攻击者伪造源地址为受害者，向服务提供设备发请求——请求被回给受害者，形成<strong>反射</strong>；如果响应报文比请求大得多，就形成<strong>放大</strong>。再借助僵尸网络发大量仿冒请求，受害者被海量报文淹没、路径拥堵。</p>
+<p><strong>关键点</strong>：攻击目标不是提供服务的设备本身，而是把它当"放大器"用。</p>
+<h4>13.2 TCP 反射放大与 CDN 反射放大</h4>
+<ul><li><strong>TCP 反射放大</strong>：传统上 TCP 要三次握手才能传数据，无法被伪造源 IP 利用。但研究发现，防火墙等<strong>中间盒子（middlebox）</strong>拦截 TCP 连接时不需要观察完整握手，看到单向请求就回一个更大的阻断响应——攻击者故意触发中间盒子，就能用 TCP 做反射放大。</li><li><strong>CDN 反射放大（RangeAmp）</strong>：CDN 缓存分发内容，但客户端请求部分内容时，CDN 可能向源站请求整个资源再只回一部分。攻击者构造特殊的较小请求，让 CDN 向源站请求大内容，极大放大流量，对 CDN 和源站造成负载。</li></ul>
+<blockquote><p>✍️ TCP 本需三次握手难利用，但<strong>中间盒子</strong>看到单向请求就回大响应，可被触发；CDN 的 <strong>RangeAmp</strong> 用小请求诱导源站大资源。</p></blockquote>
+<blockquote><p>✍️ 伪造源 IP=受害者→请求被回给受害者（<strong>反射</strong>）；响应远大于请求（<strong>放大</strong>）。目标不是服务设备本身，而是把它当放大器。</p></blockquote>
+<h3>十四、四个实验</h3>
+<h4>实验 1：资产探查与端口扫描</h4>
+<ul><li><strong>目的</strong>：掌握探测存活主机的多种方式；学会 hping3、Nmap 的使用；理解 TCP 结构各参数；分析 TCP 缺陷与防御。</li><li><strong>环境</strong>：攻击者主机 + 资产区（192.168.4.0/24）。</li><li><strong>步骤要点</strong>：用 hping3 分别基于 <strong>ICMP、TCP、UDP</strong> 三种协议发掘 192.168.4.60–192.168.4.70 中隐藏的 3 台存活主机；再用 Nmap 对 192.168.4.0/24 做主机存活探测，对服务器 192.168.4.105 做<strong>全端口扫描</strong>，观察开放端口并分析对应服务。</li></ul>
+<h4>实验 2：SYN Flood 攻击与防范</h4>
+<ul><li><strong>目的</strong>：理解 SYN Flood 原理与 TCP 包参数；用 Scapy 伪造 TCP SYN 包模拟 DoS；观察 SYN_RECV 状态变化；开启 SYN Cookies 前后对比防御效果。</li><li><strong>环境</strong>：用户主机 + 攻击者主机 + 受害者主机。</li><li><strong>步骤要点</strong>：在攻击者主机用 Scapy 伪造 TCP SYN 向受害者 <strong>80 端口</strong>发起洪泛；在受害者主机观察 80 端口连接状态；开启 SYN Cookies 后重复，对比 SYN_RECV 数量。</li></ul>
+<h4>实验 3：TCP 连接重置</h4>
+<ul><li><strong>目的</strong>：用 Scapy 设置流量过滤规则捕获特定 TCP 流量，提取端口和确认号；构造伪造 RST 强制中断连接；对比正常服务器与受害服务器的访问效果。</li><li><strong>环境</strong>：用户主机 + 攻击者主机 + 2 台服务器（一正常一受害）；路由器配置<strong>流量镜像</strong>把用户与受害服务器的流量复制到攻击者主机。</li><li><strong>步骤要点</strong>：Scapy 捕获用户与受害服务器间流量，提取端口和确认号，伪造 RST 包完成连接重置；分别访问两台服务器对比效果。</li></ul>
+<h4>实验 4：TCP 会话劫持</h4>
+<ul><li><strong>目的</strong>：理解会话劫持原理与步骤；用 Scapy 监听流量、获取连接信息、伪造数据包；在 Telnet 隧道中植入<strong>反弹 Shell</strong>，远程控制受害者主机。</li><li><strong>环境</strong>：用户主机 + 攻击者主机 + 受害者主机；路由器把用户与受害者的流量镜像到攻击者主机。</li><li><strong>步骤要点</strong>：监听用户与受害者之间的流量，伪造 TCP 数据包注入反弹 Shell 命令，实现远程控制。</li></ul>
+<blockquote><p>✍️ Scapy 伪造 TCP SYN 打受害者 <strong>80 端口</strong>，看 SYN_RECV 变化；受害者<strong>开启 SYN Cookies 前后对比</strong>防御效果。</p></blockquote>
+<blockquote><p>✍️ hping3 用 <strong>ICMP/TCP/UDP 三种协议</strong>探活 192.168.4.60–70 的 3 台主机；Nmap 对 /24 存活探测、对 192.168.4.105 全端口扫描并分析服务。</p></blockquote>
+<blockquote><p>✍️ 路由器<strong>流量镜像</strong>给攻击者→Scapy 捕获流量提取<strong>端口与确认号</strong>→伪造 RST 中断连接→访问两台服务器对比效果。</p></blockquote>
+<blockquote><p>✍️ 镜像用户↔受害者流量→Scapy 伪造包在 <strong>Telnet 隧道注入反弹 Shell</strong>→远程控制受害者主机。</p></blockquote>
+<h3>核心结论（本章一句话串起来）</h3>
+<blockquote><p>TCP 的可靠建立在<strong>序列号、确认、窗口、状态</strong>四件事上；攻击也正是冲着它们来的——<strong>扫描</strong>靠标志位与 IPID Side Channel 读端口状态，<strong>SYN Flood</strong> 耗半开连接资源，<strong>会话劫持/RST 注入</strong>靠可预测序列号伪造报文，<strong>反射放大</strong>靠伪造源地址与请求响应大小差。防御对应四招：<strong>入口过滤挡伪造源、SYN Cookie 省状态、ISN 随机化挡预测、出口过滤与限流挡放大</strong>。</p></blockquote>
+<blockquote><p><strong>小结</strong>：✍️ 抄下来 · 考前背这一页 上面每节的「记这里」串起来就是这 8 行 —— 抄在本子上，考前背这一页。 <strong>三次握手</strong>：SYN(Seq=X)→SYN-ACK(Seq=Y,Ack=X+1)→ACK(Ack=Y+1)；<strong>确认号=对方序列号+1</strong>。<strong>报文字段</strong>：端口/序列号/确认号/标志位/窗口/校验和；<strong>序列号可预测是攻击总根源</strong>。<strong>端口</strong>：16 位 0–65535，知名 1–1023；五元组唯一标识会话。<strong>扫描</strong>：全连接准确留日志、半连接快且隐蔽；异常标志扫描「无响应=开放、回 RST=关闭」，<strong>UDP 相反</strong>。<strong>Idle/指纹</strong>：借空闲主机 IPID，<strong>+2=开放、不变=关闭</strong>；TTL：Windows 128 / Unix 64。<strong>SYN Flood</strong>：大量 SYN 不发第三次握手→SYN_RCVD 耗尽；防御=BCP38 + <strong>SYN Cookie（ACK-1==cookie 才建连）</strong>。<strong>会话劫持</strong>：ISN 全局递增可预测→注入反弹 Shell；先用 SYN Flood 占满队列防客户端 RST；ISN 随机化后仍有 IPID 侧信道。<strong>反射放大</strong>：伪造源 IP=反射 + 响应大于请求=放大；掌握序列号还可注入 RST 强制断连。</p></blockquote>
+<h3>自测（会背就打钩）</h3>
+<ul><li>三次握手三次的 Seq/Ack 值，确认号为什么是 +1</li><li>全连接/半连接/异常标志/UDP 扫描的判定差异</li><li>Idle 扫描为什么 +2 开放、不变关闭；前提是什么</li><li>SYN Flood 原理与 SYN Cookie 五步</li><li>ISN 为什么可预测、Mitnick 如何防客户端 RST</li><li>IPID 侧信道如何验证序列号猜测</li><li>反射与放大分别是什么、TCP/CDN 如何被利用</li></ul>
+      </div>
+      <a class="back" href="index.html">← 全部笔记</a>
+    </article>
+    <footer class="foot">
+      <p>© <span id="year">2026</span> 祝蕊</p>
+      <p>最后更新 2026.12.14</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/js/main.js?v=4ffb4092"></script>
+<script src="../assets/js/weather.js?v=4ffb4092"></script>
+<script src="../assets/js/daynight.js?v=4ffb4092"></script>
+<script src="../assets/js/leaves.js?v=4ffb4092"></script>
+<script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>网络安全 第 2 章 · 漏洞精讲 · 祝蕊</title>
+<meta name="description" content="Bug、漏洞、利用三者的辨析，漏洞分类与威胁模型，落通报文头、协议、认证、网络流四类攻击面。">
+<meta name="theme-color" content="#fbfbfa">
+<meta property="og:type" content="website">
+<meta property="og:title" content="网络安全 第 2 章 · 漏洞精讲 · 祝蕊">
+<meta property="og:description" content="Bug、漏洞、利用三者的辨析，漏洞分类与威胁模型，落通报文头、协议、认证、网络流四类攻击面。">
+<link rel="canonical" href="https://imzhurui.github.io/notes/netsec-ch2.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/style.css?v=4ffb4092">
+<script>
+  (function () {
+    try {
+      var mo = new Date().getMonth() + 1;
+      var se = mo < 3 ? 'winter' : mo < 6 ? 'spring' : mo < 9 ? 'summer' : mo < 12 ? 'autumn' : 'winter';
+      var savedSe = localStorage.getItem('season');
+      if (savedSe && ['spring', 'summer', 'autumn', 'winter'].indexOf(savedSe) >= 0) se = savedSe;
+      document.documentElement.dataset.season = se;
+      var hh = new Date().getHours();
+      document.documentElement.dataset.phase =
+        (hh >= 6 && hh < 17) ? 'day' : (hh >= 17 && hh < 19) ? 'dusk' :
+        (hh >= 19 && hh < 23) ? 'night' : 'late';
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<canvas id="leaves" aria-hidden="true"></canvas>
+<div class="progress" aria-hidden="true"></div>
+<div class="timeveil" aria-hidden="true"></div>
+<div class="frame">
+  <aside class="side">
+    <div>
+      <p class="kicker">个人主页</p>
+      <p class="brand"><a href="../index.html">祝蕊</a></p>
+      <p class="role">山东大学 · 网络空间安全学院 · 密码科学与技术 2024 级</p>
+      <nav class="nav" aria-label="主导航">
+      <a href="../research.html"><span>01</span>研究</a>
+      <a href="../notes/index.html" aria-current="page"><span>02</span>笔记</a>
+      <a href="../reading.html"><span>03</span>在读</a>
+      <a href="../about.html"><span>04</span>关于</a>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <a href="mailto:1702732426@qq.com">1702732426@qq.com</a>
+      <a href="https://github.com/imzhurui" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button class="layers-toggle" type="button">氛围</button>
+      <div class="layers-panel" hidden>
+        <p class="layer-row"><span class="layer-key">季节</span>
+          <button class="opt" type="button" data-layer="season" data-value="spring">春</button>
+          <button class="opt" type="button" data-layer="season" data-value="summer">夏</button>
+          <button class="opt" type="button" data-layer="season" data-value="autumn">秋</button>
+          <button class="opt" type="button" data-layer="season" data-value="winter">冬</button>
+        </p>
+        <p class="layer-row"><span class="layer-key">昼夜</span>
+          <button class="opt" type="button" data-layer="phase" data-value="day">白天</button>
+          <button class="opt" type="button" data-layer="phase" data-value="dusk">黄昏</button>
+          <button class="opt" type="button" data-layer="phase" data-value="night">夜间</button>
+          <button class="opt" type="button" data-layer="phase" data-value="late">深夜</button>
+        </p>
+        <p class="layer-row"><span class="layer-key">天气</span>
+          <button class="opt" type="button" data-layer="weather" data-value="sunny">晴</button>
+          <button class="opt" type="button" data-layer="weather" data-value="cloudy">多云</button>
+          <button class="opt" type="button" data-layer="weather" data-value="overcast">阴</button>
+          <button class="opt" type="button" data-layer="weather" data-value="rain">雨</button>
+          <button class="opt" type="button" data-layer="weather" data-value="snow">雪</button>
+        </p>
+        <button class="layer-auto" type="button">回到自动</button>
+      </div>
+    </div>
+  </aside>
+  <main class="main" id="main">
+    <article>
+      <header class="article-header">
+        <p class="meta">2026 年 12 月 15 日 · 完成</p>
+        <h1>网络安全 第 2 章 · 漏洞精讲</h1>
+        <p class="article-tags">网络安全</p>
+      </header>
+      <div class="prose">
+<p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
+<blockquote><p>网络基础漏洞 ｜ 授课：郭山清 · 网络空间安全学院第 1 章我们学会了"网络是怎么工作的"，这一章开始问一个更尖锐的问题：<strong>网络为什么会出问题？</strong> 先厘清 Bug、漏洞、利用这三个词，再系统认识漏洞的分类，最后落到网络场景——报文头、协议、认证、网络流四类攻击。</p></blockquote>
+<h3>这一章的 4 个关键问题</h3>
+<ul><li>Bug、Vulnerability（漏洞）、Exploit（利用）到底有什么区别？</li><li>漏洞有多少种？内存相关、数据扩展、硬编码分别指什么？</li><li>攻击者在网络分层模型里能站在什么位置、攻击哪一层？</li><li>面向报文头 / 协议 / 认证 / 网络流的攻击，各有哪些经典手法？</li></ul>
+<blockquote><p>这是全章的地基，考试常考定义辨析。</p></blockquote>
+<p><strong>缺陷（Bugs）</strong>：软件程序中的错误或弱点，通常导致程序运行异常、崩溃或产生不正确结果。成因包括编程错误、设计失误、硬件限制、与其他系统的兼容问题等。</p>
+<p><strong>漏洞（Vulnerabilities）</strong>：系统<strong>需求、设计、实现或运行</strong>中的缺陷或弱点，可能被意外触发或故意利用，并导致安全威胁或违反系统安全政策。—— NIST 定义。</p>
+<p><strong>利用（Exploit）</strong>：一段软件、一组数据或一系列命令，利用漏洞或缺陷，引发计算机软件、硬件或电子设备上的<strong>非预期行为</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th>概念</th><th>本质</th><th>关键词</th><th>类比</th></tr></thead><tbody><tr><td>Bug 缺陷</td><td>程序错误/弱点</td><td>异常、崩溃、结果错误</td><td>门的锁芯有瑕疵</td></tr><tr><td>Vulnerability 漏洞</td><td>可被利用的安全弱点</td><td>需求/设计/实现/运行</td><td>这瑕疵能让门被撬开</td></tr><tr><td>Exploit 利用</td><td>触发漏洞的工具/数据/命令</td><td>非预期行为</td><td>撬锁的那根钩子</td></tr></tbody></table></div>
+<blockquote><p>一句话串起来：<strong>Bug 是缺陷，漏洞是"有安全后果的缺陷"，利用是"把漏洞变成攻击的工具"。</strong> 不是所有 Bug 都是漏洞，只有那些能威胁安全的才是。</p></blockquote>
+<blockquote><p>✍️ Bug=程序错误；漏洞=有安全影响的缺陷；利用=把漏洞变成攻击的工具。链：<strong>Bug→漏洞→利用→攻击</strong>；不是所有 Bug 都是漏洞。</p></blockquote>
+<h2>二、漏洞的"行情"与一个真实案例</h2>
+<h3>漏洞是门能赚钱的手艺</h3>
+<p>课件给出的一组现实数据，说明漏洞发现早已不是纯学术活动：</p>
+<ul><li>安全漏洞在公开市场上可带来 <strong>500 美元 ~ 100,000 美元</strong> 的收益；</li><li>优秀的漏洞发现者通过咨询可赚取每小时 <strong>180 ~ 250 美元</strong>；</li><li>很少有公司能找到优秀人才，许多公司甚至没意识到这种人才的存在；</li><li>这在很大程度上仍然是一门"<strong>黑暗艺术</strong>"。</li></ul>
+<h3>案例：CVE-2009-0341</h3>
+<p>一个具体的漏洞条目长什么样？看 NVD（美国国家漏洞数据库）的真实记录：</p>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>内容</th></tr></thead><tbody><tr><td>编号</td><td>CVE-2009-0341（发布 2009-01-29，修订 2009-02-20）</td></tr><tr><td>受影响软件</td><td>Windows XP SP3 上的 Microsoft Internet Explorer 7.0（shell32 模块）</td></tr><tr><td>成因</td><td>输入元素中的长 VALUE 属性，可能与<strong>堆栈消耗漏洞</strong>相关</td></tr><tr><td>后果</td><td>远程攻击者可执行<strong>任意代码</strong></td></tr><tr><td>漏洞类型</td><td>缓冲区错误（CWE-119）</td></tr><tr><td>CVSS v2 评分</td><td><strong>9.3（高危）</strong>，向量 AV:N/AC:M/Au:N/C:C/I:C/A:C</td></tr></tbody></table></div>
+<p><strong>CVSS 向量怎么读？</strong></p>
+<div class="table-wrap"><table><thead><tr><th>缩写</th><th>全称</th><th>本例取值</th><th>含义</th></tr></thead><tbody><tr><td>AV</td><td>访问向量</td><td>N（Network）</td><td>可远程利用</td></tr><tr><td>AC</td><td>访问复杂度</td><td>M（Medium）</td><td>中等</td></tr><tr><td>Au</td><td>身份验证</td><td>N（None）</td><td>无需认证</td></tr><tr><td>C / I / A</td><td>机密性/完整性/可用性</td><td>C（Complete）</td><td>三者均被完全侵犯</td></tr></tbody></table></div>
+<blockquote><p>理解 CVSS 的价值：它把一个漏洞的"危险程度"量化成可比较的分数。9.3 属于高危，配合"远程 + 无需认证 + 完全控制三要素"，意味着这是个能直接被拿来打穿系统的严重漏洞。</p></blockquote>
+<blockquote><p>✍️ CVSS <strong>9.3（高危）</strong>= 远程可访问 + 无需认证 + 机密性/完整性/可用性全失。</p></blockquote>
+<h2>三、漏洞的分类</h2>
+<h3>通用漏洞类别（节选主要项）</h3>
+<p>课件列出二十余类常见漏洞，可归为几个大方向：</p>
+<div class="table-wrap"><table><thead><tr><th>方向</th><th>类别举例</th></tr></thead><tbody><tr><td>输入与数据处理</td><td>输入验证漏洞、编码漏洞、数据扩展漏洞</td></tr><tr><td>身份与权限</td><td>身份验证漏洞、授权漏洞、代码权限漏洞、会话管理漏洞</td></tr><tr><td>密码与数据</td><td>密码管理漏洞、加密漏洞、敏感数据保护漏洞</td></tr><tr><td>代码与配置</td><td>API 滥用、危险 API 使用、代码质量漏洞、配置漏洞、通用逻辑错误漏洞</td></tr><tr><td>环境与运维</td><td>环境漏洞、错误处理漏洞、日志和审计漏洞、路径漏洞、可用性漏洞</td></tr><tr><td>移动端</td><td>不安全的移动代码</td></tr></tbody></table></div>
+<h3>四类需要特别记住的漏洞</h3>
+<p><strong>1. 内存相关漏洞</strong></p>
+<ul><li>安全内存 vs 不安全内存编程语言，取决于应用程序所用语言，关键在于<strong>执行内存缓冲区访问时是否做边界检查</strong>。</li><li><strong>内存缓冲区溢出</strong>：输入数据超出分配的缓冲区大小。</li></ul>
+<p><strong>2. 数据扩展漏洞</strong></p>
+<ul><li>解压缩后的数据长度超过缓冲区大小——"压缩时很小，展开后撑爆"。</li></ul>
+<p><strong>3. 缺省 / 硬编码漏洞</strong></p>
+<ul><li>目的：调试便利，或有意留下的后门。</li></ul>
+<p><strong>4. 按漏洞引入阶段分：设计 / 实现 / 配置漏洞</strong></p>
+<blockquote><p>记忆线索：<strong>设计</strong>是"想错了"，<strong>实现</strong>是"写错了"，<strong>配置</strong>是"设错了"。修复手段完全不同：设计要改架构、实现要改代码、配置要改设置。</p></blockquote>
+<blockquote><p>✍️ 四类必记：<strong>内存</strong>（边界检查/溢出）、<strong>数据扩展</strong>（解压撑爆）、<strong>缺省/硬编码</strong>（调试后门）、<strong>三阶段</strong>（设计想错 / 实现写错 / 配置设错）。</p></blockquote>
+<h2>四、分层模型与威胁模型</h2>
+<h3>数据"不检查"是攻击的入口</h3>
+<p>网络分层有个关键特性：<strong>每一层从下层接收数据并传递给上层，而不对数据进行检查</strong>。因此攻击者可以在<strong>有效负载（Payload）</strong>中插入信息，把数据送到特定层去解析。</p>
+<blockquote><p>这解释了为什么"报文头"和"payload"都是攻击面：下层只会照单全收地向上递，不会替上层做安全检查。</p></blockquote>
+<blockquote><p>✍️ 每层<strong>不检查数据</strong>，攻击者可把 payload 塞进任意层，下层照单全收向上递。</p></blockquote>
+<h3>威胁模型：攻击者站在哪里？</h3>
+<p>课件用四个攻击者位置说明威胁范围：</p>
+<div class="table-wrap"><table><thead><tr><th>攻击者</th><th>位置</th><th>能攻击的范围</th></tr></thead><tbody><tr><td>攻击者 1 / 3</td><td>与 A1、B1 同网络</td><td>可攻击该网络上计算机的<strong>任何层</strong></td></tr><tr><td>攻击者 2</td><td>网络路径中间</td><td>可攻击 A1、B1 的 <strong>TCP 层与应用层</strong>，以及<strong>任何设备的 IP 层</strong></td></tr><tr><td>攻击者 4</td><td>已接管某台计算机</td><td>拥有该主机的控制权，可从内部发起攻击</td></tr></tbody></table></div>
+<blockquote><p>位置决定能力：离目标越近、层级越低，能触及的攻击面越大。这是部署防御时判断"威胁从哪来"的基本框架。</p></blockquote>
+<blockquote><p>✍️ 同网段攻击者可攻击<strong>任何层</strong>；路径中间者可攻击 TCP/应用层 + 所有设备的 IP 层。</p></blockquote>
+<h2>五、网络漏洞四大类（本章重点）</h2>
+<p>课件把网络漏洞归为四类：<strong>面向报文头、面向协议、面向认证、面向网络流</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th>类别</th><th>攻击思路</th></tr></thead><tbody><tr><td>面向报文头</td><td>创建无效数据包，利用不同协议处理坏包的差异</td></tr><tr><td>面向协议</td><td>关闭协议本身，或冒充协议角色</td></tr><tr><td>面向认证</td><td>滥用"用地址证明身份"的机制</td></tr><tr><td>面向网络流</td><td>用过多数据淹没，或嗅探捕获流量</td></tr></tbody></table></div>
+<blockquote><p>✍️ 本章重点四句话：<strong>报文头、协议、认证、网络流</strong>。</p></blockquote>
+<h3>5.1 面向报文头</h3>
+<p>创建无效数据包，不同协议对"坏数据包"的处理方式不同：</p>
+<ul><li><strong>源地址和目的地址操控</strong>：把源、目的地址设为相同地址，可能使设备混淆；</li><li>在报文头中设置<strong>不应设置的比特</strong>；</li><li>在报文头中设置<strong>超出或低于标准规定范围</strong>的值。</li></ul>
+<p><strong>经典案例：Ping of Death（死亡之 Ping）</strong></p>
+<p>IP 分片重组缓冲区上限 65535 字节。攻击者发送一个分片，其 <code>offset = 65528</code>（最大值）、<code>length = 100</code>，重组后总长度超出上限，导致目标系统处理异常。</p>
+<blockquote><p>✍️ Ping of Death：<code>offset=65528</code> + <code>length=100</code>，重组超过 65535 字节。</p></blockquote>
+<h3>5.2 面向协议</h3>
+<p>核心思路：<strong>可以关闭协议本身</strong>——</p>
+<ul><li>发送数据包通知设备停止通信；</li><li>对无连接协议，可<strong>充当服务器</strong>告诉客户端"服务器已关闭"。</li></ul>
+<p><strong>经典案例：SYN 洪泛攻击（SYN Flood）</strong></p>
+<p>先看正常的 TCP 三次握手：</p>
+<p>攻击者利用的就是中间那步：<strong>服务器在收到 SYN 后就要分配缓冲区并等待 ACK</strong>。攻击者只发 SYN、永不回 ACK，服务器缓冲区被逐个占满：</p>
+<blockquote><p>一句话记住：<strong>SYN Flood = 用大量"只握一半的手"耗尽服务器连接缓冲区</strong>，让正常用户无法建立连接。（第 5 章会讲更多传输层攻击。）</p></blockquote>
+<blockquote><p>✍️ SYN Flood = <strong>只发 SYN 不回 ACK</strong>，耗尽服务器连接缓冲区。</p></blockquote>
+<h3>5.3 广播洪泛攻击</h3>
+<p>攻击者把数据包发向网络的广播地址，路由器把它转发到目标网络，网络内所有主机都回应，形成<strong>流量放大</strong>：</p>
+<blockquote><p>这与第 1 章的 Smurf 攻击一脉相承：<strong>广播 + 放大</strong>是低成本搞瘫网络的经典套路。</p></blockquote>
+<blockquote><p>✍️ <strong>广播 = 放大器</strong>；Smurf / 广播洪泛 / 广播风暴都是这个套路。</p></blockquote>
+<h3>5.4 面向认证</h3>
+<p><strong>认证是证明一个人身份的过程</strong>——通常是用户名和密码；<strong>在网络中，通常使用地址来认证数据包</strong>（如互联网中用于识别数据包的 4 个地址）。</p>
+<p>网络里存在四种认证关系：</p>
+<div class="table-wrap"><table><thead><tr><th>认证类型</th><th>含义</th></tr></thead><tbody><tr><td>用户对主机</td><td>用户向计算机资源证明身份，最普遍</td></tr><tr><td>主机对主机</td><td>通常通过 IP 地址进行</td></tr><tr><td>用户对用户</td><td>合同、安全邮件，对在线拍卖有用</td></tr><tr><td>主机对用户</td><td>服务器向用户认证</td></tr></tbody></table></div>
+<blockquote><p>攻击面就藏在"用地址认证"这件事上：地址是可以伪造的，第 3 章的 ARP 欺骗、第 9 章的邮件发信人伪造都源于此。</p></blockquote>
+<blockquote><p>✍️ 四种认证：<strong>用户对主机、主机对主机、用户对用户、主机对用户</strong>；弱点在"地址可伪造"。</p></blockquote>
+<h3>5.5 面向网络流</h3>
+<p><strong>过多的数据</strong>——针对单个应用程序、网络设备或协议层，来源于多台机器或一个攻击者；以及<strong>流量捕获（嗅探）</strong>。</p>
+<p>攻击手法：</p>
+<div class="table-wrap"><table><thead><tr><th>目标</th><th>手法</th></tr></thead><tbody><tr><td>关闭服务</td><td>用数据包淹没；打开大量连接</td></tr><tr><td>关闭网络</td><td>用大量数据包淹没；<strong>广播数据包造成最大损害</strong></td></tr><tr><td>关闭计算机</td><td>用多个服务的数据包淹没；<strong>广播风暴</strong></td></tr></tbody></table></div>
+<blockquote><p>嗅探与洪泛是"网络流"的一体两面：前者<strong>偷看</strong>流量（第 1 章的 tcpdump/Wireshark），后者<strong>用流量压垮</strong>目标。</p></blockquote>
+<blockquote><p>✍️ 网络流一体两面：<strong>洪泛</strong>（流量压垮）+ <strong>嗅探</strong>（偷看流量）。</p></blockquote>
+<blockquote><p><strong>小结</strong>：✍️ 抄下来 · 考前背这一页 上面每节的「记这里」串起来就是这 8 行 —— 抄在本子上，考前背这一页。 <strong>三概念</strong>：Bug=程序错误；漏洞=可被利用的安全弱点；利用=触发漏洞的工具。链：Bug→漏洞→利用→攻击。<strong>漏洞三来源</strong>：设计错、实现错、配置错。<strong>网络四攻击</strong>：报文头（Ping of Death）、协议（SYN Flood）、认证（地址可伪造）、网络流（洪泛/嗅探）。<strong>Ping of Death</strong>：偏移 65528 + 长度 100，重组超过 65535 字节。<strong>SYN Flood</strong>：只发 SYN 不回 ACK，耗尽服务器连接缓冲区。<strong>四种认证</strong>：用户对主机、主机对主机、用户对用户、主机对用户。<strong>分层</strong>：每层不检查数据，payload 可塞进任意层。<strong>广播=放大器</strong>：Smurf / 广播洪泛 / 广播风暴。</p></blockquote>
+<h3>自测（会背就打钩）</h3>
+<ul><li>说清 Bug、漏洞、利用三者区别</li><li>说出网络漏洞四大类及代表攻击</li><li>解释 SYN Flood 为什么能耗尽服务器</li></ul>
+      </div>
+      <a class="back" href="index.html">← 全部笔记</a>
+    </article>
+    <footer class="foot">
+      <p>© <span id="year">2026</span> 祝蕊</p>
+      <p>最后更新 2026.12.14</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/js/main.js?v=4ffb4092"></script>
+<script src="../assets/js/weather.js?v=4ffb4092"></script>
+<script src="../assets/js/daynight.js?v=4ffb4092"></script>
+<script src="../assets/js/leaves.js?v=4ffb4092"></script>
+<script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+</body>
+</html>
