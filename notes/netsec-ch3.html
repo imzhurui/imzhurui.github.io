@@ -88,7 +88,7 @@
 <p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
 <blockquote><p>计算机网络基础与常用分析工具 ｜ 授课：郭山清 · 网络空间安全学院第 1 章我们看清了"网络怎么工作"，第 2 章问"网络为什么会出问题"。这一章把镜头拉近到<strong>局域网</strong>：先看物理层设备与以太网/ARP/DHCP 这些"局域网的地基协议"，再逐一拆解建立在这些协议脆弱性之上的经典攻击——MAC 泛洪、ARP 投毒与欺骗、DHCP 劫持与拒绝服务。</p></blockquote>
 <h3>本章学完你要能回答的 6 个问题</h3>
-<ul><li>集线器、网桥、交换机、路由器分别工作在哪一层？有何区别？</li><li>以太网帧的 7 个字段是什么？CSMA/CD 如何处理冲突？</li><li>ARP 为什么"有状态却不验证"？四步工作流程是什么？</li><li>DHCP 的 DORA 四步交互与租期更新机制是什么？</li><li>MAC 泛洪、ARP 缓存投毒分别怎么让交换机/主机"被骗"？</li><li>DHCP 劫持与 DHCP 拒绝服务攻击各自的原理是什么？</li></ul>
+<ol><li>集线器、网桥、交换机、路由器分别工作在哪一层？有何区别？</li><li>以太网帧的 7 个字段是什么？CSMA/CD 如何处理冲突？</li><li>ARP 为什么"有状态却不验证"？四步工作流程是什么？</li><li>DHCP 的 DORA 四步交互与租期更新机制是什么？</li><li>MAC 泛洪、ARP 缓存投毒分别怎么让交换机/主机"被骗"？</li><li>DHCP 劫持与 DHCP 拒绝服务攻击各自的原理是什么？</li></ol>
 <h3>从字节到信号：物理层在做什么</h3>
 <p>物理层负责在物理介质上传送<strong>原始比特流</strong>。它上接数据链路层（Service Access Point，服务访问点），下接物理介质；软件驱动与设备接口把"数字数据（字节）"变成介质上的物理信号。</p>
 <ul><li><strong>物理层的核心任务</strong>：连接设备、编码信号、规定介质类型与速率/距离。</li><li>每层通过 SAP 向上层提供服务，数据缓冲区（Data buffers）在层间传递字节。</li></ul>
@@ -126,7 +126,7 @@ flowchart TB
     E --&gt; A
     C --&gt;|否| F[发送完成]
 </div>
-<ul><li><strong>监听空闲信道</strong>：发送前先听，信道忙就等到空闲。</li><li><strong>发送数据</strong>：信道连续空闲 <strong>96 比特时间</strong>（以太网帧间最小间隔）后发送。</li><li><strong>冲突检测</strong>：发送中若检测到别的设备也在发，立即停止发送。</li><li><strong>随机退避</strong>：采用<strong>二进制指数退避算法</strong>（Binary Exponential Backoff）延迟后重试。</li></ul>
+<ol><li><strong>监听空闲信道</strong>：发送前先听，信道忙就等到空闲。</li><li><strong>发送数据</strong>：信道连续空闲 <strong>96 比特时间</strong>（以太网帧间最小间隔）后发送。</li><li><strong>冲突检测</strong>：发送中若检测到别的设备也在发，立即停止发送。</li><li><strong>随机退避</strong>：采用<strong>二进制指数退避算法</strong>（Binary Exponential Backoff）延迟后重试。</li></ol>
 <blockquote><p>96 比特时间的意义：保证即使是最大长度网络中，发送节点也能在发完最小帧之前检测到冲突——这是 CSMA/CD 能成立的前提。</p></blockquote>
 <blockquote><p>✍️ 四步：监听空闲 → 空闲 <strong>96 比特时间</strong>后发送 → 检测冲突 → 二进制指数退避重试。96bit 保证发完最小帧前能检出冲突。</p></blockquote>
 <h2>三、ARP 与 MAC：地址解析的"信任漏洞"</h2>
@@ -149,7 +149,7 @@ sequenceDiagram
     B-&gt;&gt;A: ③ ARP 响应（B 的 IP + MAC）
     A-&gt;&gt;A: ④ 写入 ARP 缓存表
 </div>
-<ul><li><strong>发起请求</strong>：A 要同网段 B 通信，先查 ARP 缓存；没有就广播 ARP 请求。</li><li><strong>广播消息</strong>：请求含 A 的 IP/MAC 与目标 B 的 IP，全网设备都能收到。</li><li><strong>ARP 响应</strong>：B 发现请求中的 IP 与自己匹配，单播回复自己的 IP/MAC。</li><li><strong>添加缓存</strong>：A 把 B 的 IP→MAC 映射写入 ARP 缓存，之后用该 MAC 发帧。</li></ul>
+<ol><li><strong>发起请求</strong>：A 要同网段 B 通信，先查 ARP 缓存；没有就广播 ARP 请求。</li><li><strong>广播消息</strong>：请求含 A 的 IP/MAC 与目标 B 的 IP，全网设备都能收到。</li><li><strong>ARP 响应</strong>：B 发现请求中的 IP 与自己匹配，单播回复自己的 IP/MAC。</li><li><strong>添加缓存</strong>：A 把 B 的 IP→MAC 映射写入 ARP 缓存，之后用该 MAC 发帧。</li></ol>
 <blockquote><p><strong>致命缺陷</strong>：ARP 协议<strong>缺乏验证机制</strong>，无法确认 ARP 响应的真实性——任何人都可以发伪造的 ARP 应答，声称"某 IP 在我的 MAC 上"。这就是后面所有 ARP 攻击的总根源。课件也点明："ARP 协议变得有状态了"（缓存会被后续应答覆盖），更易被投毒。</p></blockquote>
 <blockquote><p>✍️ 请求(查缓存未命中)→广播→响应→写缓存。<strong>致命缺陷：不验证响应真实性</strong>，任何人都能伪造应答——所有 ARP 攻击的总根源。</p></blockquote>
 <h2>四、DHCP：自动配置与租约</h2>
@@ -175,7 +175,7 @@ sequenceDiagram
     C-&gt;&gt;S: ⑤ Request 续约 → ACK/NACK
     C-&gt;&gt;S: ⑥ Release（释放租约）
 </div>
-<ul><li><strong>发现 Discover</strong>：客户端广播请求 IP 分配。</li><li><strong>提供 Offer</strong>：服务器回应，含自身 IP、可分配 IP、掩码、网关等。</li><li><strong>请求 Request</strong>：客户端选择第一个收到的 Offer，广播通知服务器。</li><li><strong>确认 ACK</strong>：服务器确认分配 IP 与租期，客户端进入<strong>已绑定状态</strong>。</li><li><strong>更新 Renew</strong>：租期过半（T1）发 Request 续约；ACK 则获新租期，NACK 则停用旧 IP 重新申请；无响应则到 87.5%（T2）再次发送。</li><li><strong>释放 Release</strong>：客户端可随时提前终止租约。</li></ul>
+<ol><li><strong>发现 Discover</strong>：客户端广播请求 IP 分配。</li><li><strong>提供 Offer</strong>：服务器回应，含自身 IP、可分配 IP、掩码、网关等。</li><li><strong>请求 Request</strong>：客户端选择第一个收到的 Offer，广播通知服务器。</li><li><strong>确认 ACK</strong>：服务器确认分配 IP 与租期，客户端进入<strong>已绑定状态</strong>。</li><li><strong>更新 Renew</strong>：租期过半（T1）发 Request 续约；ACK 则获新租期，NACK 则停用旧 IP 重新申请；无响应则到 87.5%（T2）再次发送。</li><li><strong>释放 Release</strong>：客户端可随时提前终止租约。</li></ol>
 <blockquote><p>DHCP 的信任问题与 ARP 类似：客户端"谁先应答就信谁"，且请求无认证——恶意 DHCP 服务器可以抢先应答，下发伪造的网关/DNS。</p></blockquote>
 <blockquote><p>✍️ DORA：Discover→Offer→Request→ACK；租期过半 T1 续约、87.5% T2 再试；可 Release 提前释放。<strong>谁先应答信谁</strong>是劫持根源。</p></blockquote>
 <h2>五、局域网攻击（一）：MAC 泛洪与 ARP 投毒</h2>
@@ -188,13 +188,13 @@ flowchart LR
     C --&gt; D[④ 攻击者用Wireshark抓到受害者帧]
 </div>
 <p>三步流程：</p>
-<ul><li><strong>flood</strong>：发送大量伪造数据帧，填满 MAC 地址表。</li><li><strong>表溢出</strong>：交换机无法再记录新 MAC→端口映射。</li><li><strong>广播</strong>：收到未知目标帧就广播到所有端口，攻击者可捕获受害者数据帧（如用 Wireshark）。</li></ul>
+<ol><li><strong>flood</strong>：发送大量伪造数据帧，填满 MAC 地址表。</li><li><strong>表溢出</strong>：交换机无法再记录新 MAC→端口映射。</li><li><strong>广播</strong>：收到未知目标帧就广播到所有端口，攻击者可捕获受害者数据帧（如用 Wireshark）。</li></ol>
 <blockquote><p>本质：把交换机"打回"集线器的广播行为。防御思路是端口安全（限制每端口 MAC 数量）。</p></blockquote>
 <blockquote><p>✍️ 大量伪造帧<strong>填满交换机 MAC 表</strong>→表溢出无法学习→未知目标帧被<strong>广播到所有端口</strong>→攻击者抓包窃听。本质是把交换机打回集线器。</p></blockquote>
 <h3>ARP 缓存投毒攻击</h3>
 <p>利用 ARP 缺乏验证的缺陷，破坏 <strong>IP→MAC 映射</strong>，实现截获、篡改或中断通信。两种方式：</p>
 <ul><li><strong>ARP Reply 方式</strong>：让目标在<strong>受害者</strong>的 ARP 缓存中失效。</li></ul>
-<ul><li>受害者广播 ARP 请求（攻击者也能收到）。</li><li>攻击者<strong>比服务器更快</strong>回应伪造的 ARP Reply。</li><li>受害者缓存被污染，发给服务器的流量目的 MAC 被填成攻击者的 MAC → 流量被截获。</li></ul>
+<ol><li>受害者广播 ARP 请求（攻击者也能收到）。</li><li>攻击者<strong>比服务器更快</strong>回应伪造的 ARP Reply。</li><li>受害者缓存被污染，发给服务器的流量目的 MAC 被填成攻击者的 MAC → 流量被截获。</li></ol>
 <ul><li><strong>ARP Request 方式</strong>：攻击者向<strong>服务器</strong>发虚假 ARP 请求，让服务器把受害者 IP 映射到攻击者 MAC，使服务器端的 ARP 表被投毒，流量经攻击者中转。</li></ul>
 <blockquote><p>术语区分：<strong>受害者</strong>=发 ARP 请求的设备；<strong>目标主机</strong>=发 ARP 响应的设备。Reply 方式是骗"受害者"，Request 方式是骗"服务器/目标"。</p></blockquote>
 <blockquote><p>✍️ Reply 方式骗<strong>受害者</strong>（抢先回伪造应答）；Request 方式骗<strong>服务器</strong>。ARP 无验证，缓存会被后续应答覆盖。</p></blockquote>
@@ -216,7 +216,7 @@ sequenceDiagram
     C-&gt;&gt;A: 流量经攻击者 → 被监视/拦截/篡改
 </div>
 <p>三步：</p>
-<ul><li><strong>设置伪造 DHCP 服务器</strong>：在 Discover 到来时伪造 Offer，提供错误配置。</li><li><strong>抢先响应</strong>：比合法 DHCP 服务器更快地回应，骗客户端采纳。</li><li><strong>劫持流量</strong>：客户端用攻击者的网关/DNS，对外请求都经攻击者，可被监视、拦截、篡改。</li></ul>
+<ol><li><strong>设置伪造 DHCP 服务器</strong>：在 Discover 到来时伪造 Offer，提供错误配置。</li><li><strong>抢先响应</strong>：比合法 DHCP 服务器更快地回应，骗客户端采纳。</li><li><strong>劫持流量</strong>：客户端用攻击者的网关/DNS，对外请求都经攻击者，可被监视、拦截、篡改。</li></ol>
 <blockquote><p>✍️ 设恶意 DHCP 服务器抢先回 Offer，下发伪造网关/DNS→客户端流量经攻击者，被监视/拦截/篡改。</p></blockquote>
 <h3>DHCP 拒绝服务攻击</h3>
 <p>目的：耗尽 DHCP 服务器可分配的 <strong>IP 地址资源</strong>，使正常设备拿不到配置。</p>
@@ -225,13 +225,13 @@ sequenceDiagram
 <blockquote><p>✍️ 发大量<strong>伪造 MAC</strong> 的 DHCP Request，耗尽服务器可分配 IP 与资源，正常设备拿不到配置。</p></blockquote>
 <h2>七、局域网安全综合实验</h2>
 <h3>实验目的</h3>
-<ul><li>理解 ARP 协议及 MAC 地址表的工作原理；</li><li>理解 ARP 协议本身的脆弱性；</li><li>理解 ARP 缓存投毒、ARP 中间人劫持攻击原理并掌握攻击过程；</li><li>掌握<strong>哈希碰撞破解 MD5 哈希口令</strong>的方法。</li></ul>
+<ol><li>理解 ARP 协议及 MAC 地址表的工作原理；</li><li>理解 ARP 协议本身的脆弱性；</li><li>理解 ARP 缓存投毒、ARP 中间人劫持攻击原理并掌握攻击过程；</li><li>掌握<strong>哈希碰撞破解 MD5 哈希口令</strong>的方法。</li></ol>
 <h3>实验环境（ARP 缓存投毒）</h3>
 <div class="table-wrap"><table><thead><tr><th>主机</th><th>IP 地址</th><th>MAC 地址</th></tr></thead><tbody><tr><td>受害者</td><td>192.168.26.3</td><td>02:ec:da:35:24:84</td></tr><tr><td>用户</td><td>192.168.26.200</td><td>02:1c:29:8e:c9:e8</td></tr><tr><td>攻击者</td><td>192.168.26.129</td><td>02:82:8a:96:0a:4c</td></tr></tbody></table></div>
 <p>攻击者向受害者发伪造 ARP 包，把"用户 IP → 攻击者 MAC"写入受害者 ARP 缓存；受害者向用户通信时流量被攻击者截获。</p>
 <h3>实验步骤要点</h3>
 <ul><li><strong>ARP 投毒（Request 方式）</strong>：攻击者冒充用户 IP 广播 ARP 请求询问受害者 MAC；受害者缓存攻击者的 IP/MAC 映射并响应，最终把用户 IP 绑定为攻击者 MAC。</li><li><strong>ARP 投毒（Reply 方式）</strong>：不直接写入缓存，而是等受害者发出 ARP 请求后<strong>优先响应</strong>实现污染；为提高响应率，持续不断发送错误 ARP Reply。</li><li><strong>ARP 中间人劫持</strong>：</li></ul>
-<ul><li>在服务器部署 Web 服务并配置摘要访问认证（改 <code>apache2.conf</code>）。</li><li>攻击者 ARP 投毒，将网关 MAC 映射为攻击者 MAC。</li><li>攻击者<strong>启用内核流量转发</strong>，成为"假冒网关"，双向流量都经它中转。</li><li>受害者浏览器输入账号密码，攻击者在 Wireshark 看到 <strong>MD5 加密后的登录信息</strong>（实验用 6 位纯数字密码降低破解难度）。</li><li>用 Python 基于<strong>弱口令库哈希碰撞</strong>破解：</li></ul>
+<ol><li>在服务器部署 Web 服务并配置摘要访问认证（改 <code>apache2.conf</code>）。</li><li>攻击者 ARP 投毒，将网关 MAC 映射为攻击者 MAC。</li><li>攻击者<strong>启用内核流量转发</strong>，成为"假冒网关"，双向流量都经它中转。</li><li>受害者浏览器输入账号密码，攻击者在 Wireshark 看到 <strong>MD5 加密后的登录信息</strong>（实验用 6 位纯数字密码降低破解难度）。</li><li>用 Python 基于<strong>弱口令库哈希碰撞</strong>破解：</li></ol>
 <ul><li>用 <code>crunch</code> 建立 6 位数字弱口令库；</li><li>分析嗅探包，提取摘要算法中除口令外的要素；</li><li>遍历弱口令替换口令变量，将摘要计算结果与 response 值碰撞；</li><li>一致时的口令变量值即破解出的密码。</li></ul>
 <blockquote><p>实验闭环：ARP 投毒 → 中间人劫持 → 抓包拿 MD5 摘要 → 弱口令库哈希碰撞破解口令。它把本章"协议脆弱性"落成了可复现的完整攻击链。</p></blockquote>
 <blockquote><p>✍️ 实验闭环：ARP 投毒 → 中间人劫持(开 IP 转发) → 抓包拿 MD5 摘要 → <strong>弱口令库哈希碰撞</strong>破解口令。</p></blockquote>
@@ -254,7 +254,9 @@ flowchart TB
 </div>
 <h3>核心结论</h3>
 <ul><li><strong>设备分层</strong>：集线器物理层广播、交换机链路层认 MAC、路由器网络层认 IP。</li><li><strong>ARP/DHCP 都"无认证"</strong>：ARP 不信响应来源、DHCP 谁先应答信谁——这是投毒/劫持的总根源。</li><li><strong>MAC 泛洪</strong>把交换机的查表转发打回广播，<strong>ARP 投毒</strong>把主机的 IP→MAC 映射改到攻击者。</li><li><strong>终端欺骗</strong>骗网关、<strong>网关欺骗</strong>骗服务器、<strong>MITM</strong>骗受害者且开 IP 转发保持隐蔽。</li><li><strong>DHCP 劫持</strong>下发伪造网关/DNS 做中间人，<strong>DHCP DoS</strong> 用伪造 MAC 耗尽地址池。</li></ul>
-<blockquote><p><strong>小结</strong>：✍️ 抄下来 · 考前背这一页 上面每节的「记这里」串起来就是这 8 行 —— 抄在本子上，考前背这一页。 <strong>设备分层</strong>：集线器物理层广播、交换机链路层认 MAC、路由器网络层认 IP。<strong>以太网</strong>：帧 7 字段；CSMA/CD 四步（监听→96bit→发送→检测→退避），二进制指数退避。<strong>ARP</strong>：IP→MAC，28 字节，请求/响应；<strong>无验证</strong>是所有攻击总根源。<strong>DHCP</strong>：给 IP/掩码/网关/DNS；DORA 四步 + 租期 T1/T2；谁先应答信谁。<strong>MAC 泛洪</strong>：填满 MAC 表→交换机退化为广播→被窃听。<strong>ARP 投毒</strong>：Reply 骗受害者、Request 骗服务器；衍生终端欺骗(骗网关)、网关欺骗(骗服务器)、MITM(骗受害者+开转发)。<strong>DHCP 攻击</strong>：劫持=恶意服务器下发伪造网关/DNS；DoS=伪造 MAC 耗尽地址池。<strong>实验链</strong>：投毒→中间人劫持→抓 MD5 摘要→弱口令库哈希碰撞破解。</p></blockquote>
+<h2>✍️ 抄下来 · 考前背这一页</h2>
+<blockquote><p>上面每节的「记这里」串起来就是这 8 行 —— 抄在本子上，考前背这一页。</p></blockquote>
+<ol><li><strong>设备分层</strong>：集线器物理层广播、交换机链路层认 MAC、路由器网络层认 IP。</li><li><strong>以太网</strong>：帧 7 字段；CSMA/CD 四步（监听→96bit→发送→检测→退避），二进制指数退避。</li><li><strong>ARP</strong>：IP→MAC，28 字节，请求/响应；<strong>无验证</strong>是所有攻击总根源。</li><li><strong>DHCP</strong>：给 IP/掩码/网关/DNS；DORA 四步 + 租期 T1/T2；谁先应答信谁。</li><li><strong>MAC 泛洪</strong>：填满 MAC 表→交换机退化为广播→被窃听。</li><li><strong>ARP 投毒</strong>：Reply 骗受害者、Request 骗服务器；衍生终端欺骗(骗网关)、网关欺骗(骗服务器)、MITM(骗受害者+开转发)。</li><li><strong>DHCP 攻击</strong>：劫持=恶意服务器下发伪造网关/DNS；DoS=伪造 MAC 耗尽地址池。</li><li><strong>实验链</strong>：投毒→中间人劫持→抓 MD5 摘要→弱口令库哈希碰撞破解。</li></ol>
 <h3>自测（会背就打钩）</h3>
 <ul><li>集线器/交换机/路由器各工作在哪层</li><li>以太网帧 7 字段与 CSMA/CD 四步</li><li>ARP 为什么无验证、投毒的 Reply/Request 两种方式</li><li>DHCP DORA 四步与租期 T1/T2</li><li>MAC 泛洪为什么能把交换机打回广播</li><li>终端欺骗/网关欺骗/MITM 三者区别</li><li>DHCP 劫持与 DoS 的区别</li></ul>
       </div>

@@ -104,7 +104,7 @@ D --&gt; A
 <p>防火墙是一种访问控制设备，置于不同网络安全域之间，是<strong>一系列部件的组合</strong>，是不同网络安全域间通信流的<strong>唯一通道</strong>，能根据安全策略控制（允许、拒绝、监视、记录）进出网络的访问行为。</p>
 <p>它必须同时满足<strong>三个条件</strong>，这三条是简答题高频考点：</p>
 <blockquote><p>✍️ 防火墙三条件=<strong>所有数据流必须经过、只放行符合策略的、自身对渗透免疫</strong>。缺一条就有旁路或自身沦陷风险。</p></blockquote>
-<ul><li><strong>内部和外部之间的所有网络数据流必须经过防火墙</strong>——只要有旁路，防火墙就形同虚设。</li><li><strong>只有符合安全策略的数据流才能通过防火墙</strong>——这是它的核心功能。</li><li><strong>防火墙自身应对渗透免疫</strong>——它自己是攻击者最先盯上的目标，自身不牢，一切免谈。</li></ul>
+<ol><li><strong>内部和外部之间的所有网络数据流必须经过防火墙</strong>——只要有旁路，防火墙就形同虚设。</li><li><strong>只有符合安全策略的数据流才能通过防火墙</strong>——这是它的核心功能。</li><li><strong>防火墙自身应对渗透免疫</strong>——它自己是攻击者最先盯上的目标，自身不牢，一切免谈。</li></ol>
 <p>理解了这三条，就理解了防火墙的<strong>能力边界</strong>：它是<strong>边界门卫</strong>，只负责“进出这道门的能不能过”；对于<strong>已经进来的内部威胁</strong>和<strong>绕过它的旁路</strong>，它管不了——这正是下一章需要 IDS 的原因。</p>
 <h3>二、防火墙的五大功能</h3>
 <p>从课件看，防火墙不只做“过滤”，它是一个综合的边界控制装置：</p>
@@ -175,7 +175,7 @@ stateDiagram-v2
 <p>关键区别在这里：<strong>客户端并不直接与目标服务器通信</strong>。</p>
 <blockquote><p>✍️ 应用层防火墙=<strong>客户端不直连服务器，先连代理</strong>；代理解析请求内容、查策略，安全才代为连接。拆开协议才能看内容，代价是慢。</p></blockquote>
 <p>流程是：</p>
-<ul><li>客户端想访问某个资源（网页、下载文件），先向<strong>代理防火墙</strong>发请求。</li><li>代理防火墙按协议（HTTP、FTP 等）<strong>解析请求内容</strong>，检查是否符合安全策略。</li><li>只有判定安全合法，代理才<strong>代表客户端</strong>与目标服务器建立连接、转发请求。</li><li>服务器的响应也经代理检查后再回给客户端。</li></ul>
+<ol><li>客户端想访问某个资源（网页、下载文件），先向<strong>代理防火墙</strong>发请求。</li><li>代理防火墙按协议（HTTP、FTP 等）<strong>解析请求内容</strong>，检查是否符合安全策略。</li><li>只有判定安全合法，代理才<strong>代表客户端</strong>与目标服务器建立连接、转发请求。</li><li>服务器的响应也经代理检查后再回给客户端。</li></ol>
 <p>因为要<strong>完整拆开应用协议</strong>，它能看到包过滤和状态检测永远看不到的东西——URL 里有没有恶意参数、表单里有没有注入代码、上传的是什么文件。代价就是慢。</p>
 <h3>九、WAF：Web 应用防火墙</h3>
 <p>WAF（Web Application Firewall）是专门保护 Web 应用的安全技术。它通过<strong>解析 HTTP/HTTPS 请求和响应的内容</strong>，检查 HTTP 报文中的 GET 和 POST 请求、URL、查询参数和消息体，根据预定义策略或规则，识别并过滤发给 Web 应用的恶意行为。</p>
@@ -240,7 +240,7 @@ H --&gt; I[包离开]
 <div class="table-wrap"><table><thead><tr><th>chain（链 / 过滤点）</th><th>filter</th><th>nat</th><th>mangle</th></tr></thead><tbody><tr><td>INPUT</td><td>✓</td><td></td><td>✓</td></tr><tr><td>FORWARD</td><td>✓</td><td></td><td>✓</td></tr><tr><td>OUTPUT</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>PREROUTING</td><td></td><td>✓</td><td>✓</td></tr><tr><td>POSTROUTING</td><td></td><td>✓</td><td>✓</td></tr></tbody></table></div>
 <p>规律很好记：<strong>filter 只出现在 INPUT/FORWARD/OUTPUT（因为只有“过不过”的判断点才过滤）；nat 只出现在 PREROUTING/OUTPUT/POSTROUTING（因为改地址要在路由前后）；mangle 五条链都能用。</strong></p>
 <p><strong>创建规则时的两步法</strong>：</p>
-<ul><li>先确定正确的<strong>过滤点（chain）</strong>：INPUT（入）、OUTPUT（出）、FORWARD（转发）、PREROUTING（路由前）、POSTROUTING（路由后）。</li><li>再确定用哪个<strong>表（table）</strong>，然后写规则。</li></ul>
+<ol><li>先确定正确的<strong>过滤点（chain）</strong>：INPUT（入）、OUTPUT（出）、FORWARD（转发）、PREROUTING（路由前）、POSTROUTING（路由后）。</li><li>再确定用哪个<strong>表（table）</strong>，然后写规则。</li></ol>
 <h3>十六、iptables 命令与 DNAT 实例</h3>
 <p>通过 iptables 命令创建一条规则，基本格式是：</p>
 <blockquote><p>✍️ 读规则口诀=<strong>-t 表 → -A 链 → 匹配条件 → -j 动作</strong>。DNAT 在 PREROUTING 改目的地址映射内网服务器，SNAT 在 POSTROUTING 改源地址做 IP 伪装。</p></blockquote>
@@ -281,7 +281,8 @@ iptables -t nat -A FORWARD -p ALL -s 128.199.66.1 -j REJECT</code></pre>
 <p><strong>第一道边界：防火墙只管边界。</strong> 它管不了内部已经沦陷的主机，也管不了绕过它的旁路——所以三条件里才有“所有数据流必须经过”。</p>
 <p><strong>第二道边界：防火墙属于“防护”，不是“检测”。</strong> 在 P2DR 里它是 Protection，负责把门；发现已经发生的入侵，要靠下一章的 IDS（Detection）。</p>
 <p>落到实现上：<strong>Netfilter 提供钩子，iptables 通过表/链/规则把策略写进去，五条链对应包的五个位置，三种表对应三类处理</strong>。记住这句话，实验代码就能看懂了。</p>
-<blockquote><p><strong>小结</strong>：✍️ 抄下来 · 考前背这一页 把各节的「记这里」串成这 8 行。正文不挖空，抄完再回来打勾自测。 <strong>一条演化线</strong>：包过滤（看头·快而粗）→ 状态检测（看连接状态）→ 应用层/WAF（看内容·慢而细）。<strong>安全性递增，性能递减</strong>。 <strong>防火墙定义</strong>：不同安全域间通信的<strong>唯一通道</strong>。三条件=<strong>全部经过、只放行合规、自身免疫渗透</strong>。五功能=包过滤/NAT/代理/日志/缓存。 <strong>包过滤</strong>：网络层/传输层只看包头（协议/IP/端口/选项/流向）。ACL <strong>匹配即停、顺序敏感</strong>；两策略 No（默认拒绝·安全）/ Yes（默认允许·危险）。 <strong>包过滤优缺点</strong>：优点<strong>简单·高效·透明</strong>；缺点<strong>无应用感知、易借 80/443 绕过、无状态跟踪</strong>。 <strong>状态检测</strong>：多一张<strong>自动状态表</strong>，合法连接后续包直接放行。TCP=<strong>SYN 请求 / SYN-ACK 建立中 / ACK 已建立 / FIN 关闭</strong>；UDP 靠超时。 <strong>应用层/WAF</strong>：客户端先连<strong>代理</strong>，解析应用协议查内容。WAF 防 <strong>XSS/SQL 注入/会话劫持</strong>，特征/行为/语义三过滤，硬件/云/插件/反向代理四部署。 <strong>Netfilter 结构</strong>：<strong>表→链→规则</strong>容器关系；五链<strong>PREROUTING/INPUT/FORWARD/OUTPUT/POSTROUTING</strong>；三表<strong>filter 过不过、nat 改地址、mangle 改字段</strong>。 <strong>读规则 + 实验</strong>：<strong>-t 表 → -A 链 → 匹配 → -j 动作</strong>；DNAT 在 PREROUTING、SNAT 在 POSTROUTING。实验一 Netfilter 写防火墙并绕过，实验二 ModSecurity WAF 挡路径穿越。</p></blockquote>
+<blockquote><p>把各节的「记这里」串成这 8 行。正文不挖空，抄完再回来打勾自测。</p></blockquote>
+<ol><li><strong>一条演化线</strong>：包过滤（看头·快而粗）→ 状态检测（看连接状态）→ 应用层/WAF（看内容·慢而细）。<strong>安全性递增，性能递减</strong>。</li><li><strong>防火墙定义</strong>：不同安全域间通信的<strong>唯一通道</strong>。三条件=<strong>全部经过、只放行合规、自身免疫渗透</strong>。五功能=包过滤/NAT/代理/日志/缓存。</li><li><strong>包过滤</strong>：网络层/传输层只看包头（协议/IP/端口/选项/流向）。ACL <strong>匹配即停、顺序敏感</strong>；两策略 No（默认拒绝·安全）/ Yes（默认允许·危险）。</li><li><strong>包过滤优缺点</strong>：优点<strong>简单·高效·透明</strong>；缺点<strong>无应用感知、易借 80/443 绕过、无状态跟踪</strong>。</li><li><strong>状态检测</strong>：多一张<strong>自动状态表</strong>，合法连接后续包直接放行。TCP=<strong>SYN 请求 / SYN-ACK 建立中 / ACK 已建立 / FIN 关闭</strong>；UDP 靠超时。</li><li><strong>应用层/WAF</strong>：客户端先连<strong>代理</strong>，解析应用协议查内容。WAF 防 <strong>XSS/SQL 注入/会话劫持</strong>，特征/行为/语义三过滤，硬件/云/插件/反向代理四部署。</li><li><strong>Netfilter 结构</strong>：<strong>表→链→规则</strong>容器关系；五链<strong>PREROUTING/INPUT/FORWARD/OUTPUT/POSTROUTING</strong>；三表<strong>filter 过不过、nat 改地址、mangle 改字段</strong>。</li><li><strong>读规则 + 实验</strong>：<strong>-t 表 → -A 链 → 匹配 → -j 动作</strong>；DNAT 在 PREROUTING、SNAT 在 POSTROUTING。实验一 Netfilter 写防火墙并绕过，实验二 ModSecurity WAF 挡路径穿越。</li></ol>
 <h3>自测（会背就打钩）</h3>
 <ul><li>防火墙三条件、五大功能、DMZ 作用</li><li>包过滤依据、ACL 两策略与两种绕过修复</li><li>包过滤与状态检测的优缺点对比</li><li>TCP 在状态表里的状态演进与 UDP 超时</li><li>应用层防火墙/WAF 的过滤方式与部署方式</li><li>三代防火墙对比（层次/对象/安全/性能）</li><li>Netfilter 五钩子、三表、链表对应、iptables 读规则</li></ul>
       </div>

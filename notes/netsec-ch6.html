@@ -88,7 +88,7 @@
 <p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
 <h3>本章怎么学：先理解浏览器为什么安全，再看 HTTP 为什么危险</h3>
 <p>Web 系统不是“一个网站”，而是浏览器、Web 服务器、中间代理、CDN、TLS 和业务应用共同组成的系统。本章可以分成四段：</p>
-<ul><li><strong>浏览器安全</strong>：页面能执行脚本，但为什么不能随意读文件、读其他网站或控制操作系统？</li><li><strong>HTTP 安全</strong>：明文、无状态、请求响应边界和代理链带来哪些劫持、拒绝服务与走私问题？</li><li><strong>TLS 安全</strong>：证书、握手、记录层分别解决什么问题，旧版本为什么仍有风险？</li><li><strong>CDN 安全</strong>：缓存和调度提高性能，但共享缓存、回源配置和转发环路又带来哪些新问题？</li></ul>
+<ol><li><strong>浏览器安全</strong>：页面能执行脚本，但为什么不能随意读文件、读其他网站或控制操作系统？</li><li><strong>HTTP 安全</strong>：明文、无状态、请求响应边界和代理链带来哪些劫持、拒绝服务与走私问题？</li><li><strong>TLS 安全</strong>：证书、握手、记录层分别解决什么问题，旧版本为什么仍有风险？</li><li><strong>CDN 安全</strong>：缓存和调度提高性能，但共享缓存、回源配置和转发环路又带来哪些新问题？</li></ol>
 <p>学习时始终抓住一条主线：<strong>功能越强，攻击面越大；系统组件越多，组件之间的“理解差异”越危险。</strong> 请求走私、缓存污染、CDN 转发循环，都不是单个协议字段的错误，而是多个设备对同一请求的解释不一致。</p>
 <blockquote><p>✍️ 四段主线：<strong>浏览器隔离 → HTTP 消息与代理 → TLS 密码学 → CDN 缓存与调度</strong>。核心矛盾：功能增强与理解差异。</p></blockquote>
 <h3>一、万维网与 URL：资源地址是安全边界的一部分</h3>
@@ -134,7 +134,7 @@
 <blockquote><p>✍️ 版本线：0.9 无头 → 1.0 状态码/头 → 1.1 长连接/分块 → 2 二进制帧/多路复用 → 3 QUIC。<strong>1.1 的 CL/TE 歧义是走私温床</strong>。</p></blockquote>
 <h3>八、HTTP 请求报文：请求行、请求头、请求体</h3>
 <p>请求报文由三部分组成：</p>
-<ul><li><strong>请求行</strong>：方法 + 请求目标 + HTTP 版本，例如 <code>POST /api/login HTTP/1.1</code>。</li><li><strong>请求头</strong>：键值对，传递客户端能力、内容类型、长度、认证等信息。</li><li><strong>请求体</strong>：可选，承载表单、JSON、XML 或二进制数据。</li></ul>
+<ol><li><strong>请求行</strong>：方法 + 请求目标 + HTTP 版本，例如 <code>POST /api/login HTTP/1.1</code>。</li><li><strong>请求头</strong>：键值对，传递客户端能力、内容类型、长度、认证等信息。</li><li><strong>请求体</strong>：可选，承载表单、JSON、XML 或二进制数据。</li></ol>
 <p>常见方法：</p>
 <div class="table-wrap"><table><thead><tr><th>方法</th><th>用途</th><th>安全理解</th></tr></thead><tbody><tr><td>GET</td><td>获取资源</td><td>应是安全方法，不应改变业务状态；参数常出现在 URL 中</td></tr><tr><td>POST</td><td>提交数据</td><td>常用于登录、创建资源，数据在请求体</td></tr><tr><td>PUT</td><td>替换或更新资源</td><td>写操作，需授权</td></tr><tr><td>DELETE</td><td>删除资源</td><td>破坏性操作，需授权</td></tr><tr><td>HEAD</td><td>获取响应头</td><td>不返回响应体</td></tr><tr><td>OPTIONS</td><td>查询能力或跨域预检</td><td>常用于 CORS</td></tr></tbody></table></div>
 <p>请求体格式由 <code>Content-Type</code> 说明，长度由 <code>Content-Length</code> 或分块传输机制确定。<strong>“请求体在哪里结束”是 HTTP 解析的核心问题，也是请求走私的根源。</strong></p>
@@ -148,7 +148,7 @@
 <h3>十、Cookie 与状态管理：凭证为什么会自动发送</h3>
 <p>HTTP 无状态，但服务器需要识别用户。常见机制包括服务器端会话、URL 重写、自定义请求头、Cookie 和隐藏表单字段。</p>
 <p>Cookie 的典型流程：</p>
-<ul><li>服务器响应中使用 <code>Set-Cookie</code> 设置名称、值和属性。</li><li>浏览器保存 Cookie。</li><li>后续匹配请求自动通过 <code>Cookie</code> 头发送。</li><li>服务器根据会话 ID 等值识别用户。</li></ul>
+<ol><li>服务器响应中使用 <code>Set-Cookie</code> 设置名称、值和属性。</li><li>浏览器保存 Cookie。</li><li>后续匹配请求自动通过 <code>Cookie</code> 头发送。</li><li>服务器根据会话 ID 等值识别用户。</li></ol>
 <p>常见属性：</p>
 <div class="table-wrap"><table><thead><tr><th>属性</th><th>作用</th></tr></thead><tbody><tr><td>Domain</td><td>Cookie 可发送到哪些域名</td></tr><tr><td>Path</td><td>Cookie 可发送到哪些路径</td></tr><tr><td>Expires / Max-Age</td><td>过期时间</td></tr><tr><td>Secure</td><td>仅通过 HTTPS 发送</td></tr><tr><td>HttpOnly</td><td>JavaScript 不可读取</td></tr><tr><td>SameSite</td><td>控制跨站请求是否携带，降低 CSRF 风险</td></tr></tbody></table></div>
 <p>Cookie 安全不是“设一个 HttpOnly 就结束”。Domain 过宽、Path 过宽、缺少 Secure/SameSite、会话 ID 可预测、退出后未失效，都会造成风险。</p>
@@ -199,7 +199,7 @@
 <blockquote><p>✍️ 版本线：SSL2/3、TLS1.0/1.1 已禁用；1.2 支持 AEAD；<strong>1.3 强制 AEAD + 前向安全</strong>。0-RTT 快但有<strong>重放风险</strong>。</p></blockquote>
 <h3>十八、TLS 的安全目标与非安全目标</h3>
 <p>TLS 的四项密码学安全目标：</p>
-<ul><li><strong>机密性</strong>：记录层用对称密钥加密数据，但不隐藏报文长度。</li><li><strong>完整性</strong>：检测数据是否被篡改，TLS 1.2 可用 HMAC 或 AEAD，TLS 1.3 只用 AEAD。</li><li><strong>认证</strong>：通常至少认证服务器，也可通过客户端证书双向认证。</li><li><strong>前向安全</strong>：长期私钥日后泄露，历史会话密钥仍安全。</li></ul>
+<ol><li><strong>机密性</strong>：记录层用对称密钥加密数据，但不隐藏报文长度。</li><li><strong>完整性</strong>：检测数据是否被篡改，TLS 1.2 可用 HMAC 或 AEAD，TLS 1.3 只用 AEAD。</li><li><strong>认证</strong>：通常至少认证服务器，也可通过客户端证书双向认证。</li><li><strong>前向安全</strong>：长期私钥日后泄露，历史会话密钥仍安全。</li></ol>
 <p>三项非安全目标：</p>
 <ul><li><strong>互操作性</strong>：不同厂商独立实现也能协商成功。</li><li><strong>可扩展性</strong>：通过扩展增加能力，不必修改协议核心。</li><li><strong>相对高效</strong>：公钥运算成本高，用会话恢复减少重复握手。</li></ul>
 <p><strong>考试常问“TLS 是否防 DDoS”</strong>：不直接防。TLS 保护通信，但握手本身消耗计算资源；加密也不隐藏流量模式。抗 DDoS 需要边缘分发、限速、清洗和容量规划。</p>
@@ -208,7 +208,7 @@
 <p>TLS 子协议分为两层：</p>
 <div class="table-wrap"><table><thead><tr><th>子协议</th><th>作用</th></tr></thead><tbody><tr><td>Handshake</td><td>协商参数、验证身份、派生密钥、保护握手完整性</td></tr><tr><td>ChangeCipherSpec</td><td>通知对方开始使用新密码参数</td></tr><tr><td>Alert</td><td>报告警告或致命错误</td></tr><tr><td>Record</td><td>分段、封装、加密、解密和完整性验证</td></tr></tbody></table></div>
 <p>握手完成四项活动：</p>
-<ul><li>交换安全能力，协商版本、套件与扩展。</li><li>通过证书等方式验证身份。</li><li>协商共享密钥，派生会话密钥。</li><li>验证握手消息完整性，防止中间人篡改。</li></ul>
+<ol><li>交换安全能力，协商版本、套件与扩展。</li><li>通过证书等方式验证身份。</li><li>协商共享密钥，派生会话密钥。</li><li>验证握手消息完整性，防止中间人篡改。</li></ol>
 <p>典型消息包括 ClientHello、ServerHello、Certificate、ServerKeyExchange、ClientKeyExchange、ChangeCipherSpec 和 Finished。<strong>Finished 是验证握手完整性的关键</strong>；ChangeCipherSpec 之后的消息受到加密保护。</p>
 <blockquote><p>✍️ 握手四活动：<strong>协商参数、验证身份、协商密钥、验证握手完整性</strong>。Finished 验证握手；CCS 通知切换加密状态。</p></blockquote>
 <h3>二十、TLS 记录层与告警：安全连接如何封装数据</h3>
@@ -244,7 +244,8 @@
 <blockquote><p>✍️ 调度攻击：<strong>Forwarding Loop</strong>=互相回源形成闭环；<strong>范围放大</strong>=回源量远超客户端所需。防御=限制目标/跳数/成本/范围。</p></blockquote>
 <h3>本章主线总结：功能、信任边界与理解差异</h3>
 <blockquote><p>Web 安全的核心不是“给网站加一个防火墙”，而是管理多条信任边界：<strong>浏览器用沙箱和同源策略隔离页面；HTTP 用明文和简单文本换取开放与兼容，却带来劫持、慢速攻击和请求走私；TLS 用证书与密码学保护传输，但旧版本、错误实现和错误验证仍会破坏安全；CDN 用缓存与调度提升性能，却把共享缓存、回源配置和协议转换变成新的攻击面。</strong> 复习时对每个攻击都能回答三句话：<strong>利用了哪个功能依赖的什么信任假设？涉及哪两个组件的理解差异？防御应放在哪一层？</strong></p></blockquote>
-<blockquote><p><strong>小结</strong>：✍️ 抄下来 · 考前背这一页 把各节的「记这里」串成这 8 行。正文不挖空，抄完再回来打勾自测。 <strong>浏览器隔离</strong>：沙箱防页面危害系统，SOP 防跨源读数据；同源=<strong>协议+主机+端口</strong>，路径不参与。 <strong>HTTP 报文</strong>：请求=请求行+头+体；响应=状态行+头+体。1xx/2xx/3xx/4xx/5xx 分别表示信息/成功/重定向/客户端错/服务器错。 <strong>Cookie</strong>：Domain、Path、Expires、Secure、HttpOnly、SameSite。<strong>HttpOnly 防 JS 读，SameSite 降 CSRF</strong>。 <strong>HTTP 劫持与 DoS</strong>：明文 HTTP 可被路径设备篡改；DoS 分<strong>带宽、CPU/DB、并发连接</strong>三类，Slowloris 打连接。 <strong>请求走私</strong>：前后端对请求体边界理解不同。<strong>CL.TE</strong>=前 CL 后 TE；<strong>TE.CL</strong>=前 TE 后 CL；H2 转 H1 会再引入分歧。 <strong>TLS</strong>：四目标=<strong>机密性、完整性、认证、前向安全</strong>；握手=协商/认证/密钥/Finished 完整性；TLS 不直接防 DDoS。 <strong>版本与证书</strong>：X.509 看 Subject/Issuer/公钥/有效期/签名/SAN；TLS1.3 强制 AEAD+前向安全，<strong>0-RTT 有重放风险</strong>。 <strong>CDN</strong>：缓存污染=恶意内容进共享缓存；缓存欺骗=私密内容进共享缓存；Forwarding Loop=互相回源成环；范围放大=回源多于所需。</p></blockquote>
+<blockquote><p>把各节的「记这里」串成这 8 行。正文不挖空，抄完再回来打勾自测。</p></blockquote>
+<ol><li><strong>浏览器隔离</strong>：沙箱防页面危害系统，SOP 防跨源读数据；同源=<strong>协议+主机+端口</strong>，路径不参与。</li><li><strong>HTTP 报文</strong>：请求=请求行+头+体；响应=状态行+头+体。1xx/2xx/3xx/4xx/5xx 分别表示信息/成功/重定向/客户端错/服务器错。</li><li><strong>Cookie</strong>：Domain、Path、Expires、Secure、HttpOnly、SameSite。<strong>HttpOnly 防 JS 读，SameSite 降 CSRF</strong>。</li><li><strong>HTTP 劫持与 DoS</strong>：明文 HTTP 可被路径设备篡改；DoS 分<strong>带宽、CPU/DB、并发连接</strong>三类，Slowloris 打连接。</li><li><strong>请求走私</strong>：前后端对请求体边界理解不同。<strong>CL.TE</strong>=前 CL 后 TE；<strong>TE.CL</strong>=前 TE 后 CL；H2 转 H1 会再引入分歧。</li><li><strong>TLS</strong>：四目标=<strong>机密性、完整性、认证、前向安全</strong>；握手=协商/认证/密钥/Finished 完整性；TLS 不直接防 DDoS。</li><li><strong>版本与证书</strong>：X.509 看 Subject/Issuer/公钥/有效期/签名/SAN；TLS1.3 强制 AEAD+前向安全，<strong>0-RTT 有重放风险</strong>。</li><li><strong>CDN</strong>：缓存污染=恶意内容进共享缓存；缓存欺骗=私密内容进共享缓存；Forwarding Loop=互相回源成环；范围放大=回源多于所需。</li></ol>
 <h3>自测（会背就打钩）</h3>
 <ul><li>同源三要素、四类浏览器隔离分别防什么</li><li>HTTP 请求/响应结构与五类状态码</li><li>Cookie 六个属性各自的作用</li><li>慢速 HTTP 攻击消耗什么资源，如何与流量攻击区分</li><li>CL.TE 与 TE.CL 的前后端解析差异</li><li>TLS 四目标、握手四活动、0-RTT 风险</li><li>缓存污染/欺骗与转发循环/范围放大的区别</li></ul>
       </div>

@@ -88,7 +88,7 @@
 <p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
 <h3>本章怎么学：抓住两条线，一条协议线，一条信任线</h3>
 <p>邮件系统是网络上最古老、使用最广的应用之一，也是钓鱼、恶意代码和身份假冒最主要的入口。本章内容看似庞杂，其实可以拆成两条主线：</p>
-<ul><li><strong>协议线</strong>：邮件怎么从发件人到达收件人——MUA/MSA/MTA/MDA 四类代理，SMTP、POP3、IMAP4 三种协议，以及让邮件能传附件的 MIME。</li><li><strong>信任线</strong>：邮件身份为什么容易被伪造——从垃圾邮件与钓鱼讲起，到 virus、worm、botnet 等恶意代码，再到 SPF、DKIM、DMARC 三层身份验证，最后是围绕身份验证机制的各类绕过攻击。</li></ul>
+<ol><li><strong>协议线</strong>：邮件怎么从发件人到达收件人——MUA/MSA/MTA/MDA 四类代理，SMTP、POP3、IMAP4 三种协议，以及让邮件能传附件的 MIME。</li><li><strong>信任线</strong>：邮件身份为什么容易被伪造——从垃圾邮件与钓鱼讲起，到 virus、worm、botnet 等恶意代码，再到 SPF、DKIM、DMARC 三层身份验证，最后是围绕身份验证机制的各类绕过攻击。</li></ol>
 <p>学习时始终抓住一个核心矛盾：<strong>SMTP 原始规范假设“发件人如实申报身份”，但协议本身没有任何验证机制</strong>。后面所有的认证机制与绕过攻击，都是围绕“如何证明发件人是谁、又如何骗过这个证明”展开的。本章后半部分的攻击手法很多，但只要理解“<strong>组件之间对同一字段的理解差异</strong>”这一句话，就能把它们串起来。</p>
 <blockquote><p>✍️ 核心矛盾：<strong>SMTP 原始规范假设发件人如实申报身份，却没有验证机制</strong>。后面所有认证与绕过都围绕“如何证明发件人是谁、如何骗过证明”。</p></blockquote>
 <h3>一、邮件系统的四个代理：MUA、MSA、MTA、MDA</h3>
@@ -110,7 +110,7 @@ E --&gt;|取回| F[收件人 MUA]
 <blockquote><p>✍️ SMTP：<strong>面向连接、基于文本</strong>，运行在 TCP 上，标准端口 <strong>25</strong>，也常用 587/465/2525。命令响应均为可读文本，便于调试也易被伪造。</p></blockquote>
 <h3>三、SMTP 通信的三个阶段</h3>
 <p>发件人的 MTA（mx.a.com）要把一封来自 alice@a.com、收件人为 bob@b.com 的邮件送到收件人的 MTA（mx.b.com），整个过程分三个阶段：</p>
-<ul><li><strong>连接建立阶段</strong>：TCP 连接建立后，收件方 MTA 发出 <code>220 Service ready</code> 指示客户端开始 SMTP 会话；发件方 MTA 发送 <code>HELO</code> 命令并附上自己的主机名来标识身份。</li><li><strong>邮件发送阶段</strong>：发件方先用 <code>Mail From</code> 传递发件人地址，用 <code>Rcpt To</code> 告知收件人地址，然后发出 <code>DATA</code> 命令传递邮件正文。</li><li><strong>连接释放阶段</strong>：所有内容发送完毕后，发件方发出 <code>QUIT</code> 命令表示退出，收件方回复后关闭连接。</li></ul>
+<ol><li><strong>连接建立阶段</strong>：TCP 连接建立后，收件方 MTA 发出 <code>220 Service ready</code> 指示客户端开始 SMTP 会话；发件方 MTA 发送 <code>HELO</code> 命令并附上自己的主机名来标识身份。</li><li><strong>邮件发送阶段</strong>：发件方先用 <code>Mail From</code> 传递发件人地址，用 <code>Rcpt To</code> 告知收件人地址，然后发出 <code>DATA</code> 命令传递邮件正文。</li><li><strong>连接释放阶段</strong>：所有内容发送完毕后，发件方发出 <code>QUIT</code> 命令表示退出，收件方回复后关闭连接。</li></ol>
 <div class="mermaid">
 sequenceDiagram
 participant C as 发件方 MTA
@@ -244,14 +244,14 @@ D --&gt; E[按 p 策略: 接收/隔离/拒绝]
 <blockquote><p>✍️ SPF：DNS TXT 发布，<strong>一个域名只能一条</strong>，以 v=spf1 开头。机制 <strong>a/mx/ip4/ip6/include/exists/all</strong>；限定词 <strong>+ 通过、- 失败、~ 软失败、? 中立</strong>。注意 SPF 只验证信封 Mail From，不验证用户看到的 From。</p></blockquote>
 <h3>十八、DKIM：用数字签名保护邮件</h3>
 <p>DKIM 是一种<strong>基于数字签名</strong>的身份验证协议，用于验证发件人身份和保护邮件完整性。做法是在邮件头中添加数字签名：</p>
-<ul><li>计算三个哈希值：<strong>邮件正文的哈希、选定邮件头的哈希、整个邮件的哈希</strong>。</li><li>发件方 MTA 用自己的<strong>私钥</strong>对哈希值签名，生成 DKIM-Signature 头放入邮件。</li><li>收件方 MTA 通过 DNS 查询发件域的 DKIM 记录拿到<strong>公钥</strong>，验证签名。</li></ul>
+<ol><li>计算三个哈希值：<strong>邮件正文的哈希、选定邮件头的哈希、整个邮件的哈希</strong>。</li><li>发件方 MTA 用自己的<strong>私钥</strong>对哈希值签名，生成 DKIM-Signature 头放入邮件。</li><li>收件方 MTA 通过 DNS 查询发件域的 DKIM 记录拿到<strong>公钥</strong>，验证签名。</li></ol>
 <p>DKIM 记录和签名由不同的标签（tag）和值（value）组成，格式为 <code>tag=value</code>。DKIM 记录示例 <code>v=DKIM1; k=rsa;</code> 中的关键标签：</p>
 <div class="table-wrap"><table><thead><tr><th>标签</th><th>含义</th></tr></thead><tbody><tr><td>v</td><td>DKIM 版本，如 <code>v=1</code></td></tr><tr><td>a</td><td>生成签名的算法，如 <code>a=rsa-sha256</code>；缺省假定为 rsa-sha1</td></tr><tr><td>c</td><td>消息规范化算法，如 <code>c=relaxed/relaxed</code>，默认 <code>simple/simple</code>；relaxed 允许常见修改如替换空白字符</td></tr><tr><td>s</td><td>选择器（selector），一个域名可拥有多个选择器，收件方据此找到对应 DKIM 记录</td></tr></tbody></table></div>
 <p><strong>签名的完整性依赖于哪些头被签、正文是否被完整覆盖</strong>——这正是后面 DKIM 标头欺骗和正文欺骗攻击的突破口。</p>
 <blockquote><p>✍️ DKIM=<strong>基于数字签名验证身份与完整性</strong>。算正文/选定头/整封邮件三个哈希，用私钥签名，收件方经 DNS 取公钥验证。标签 <strong>v/a（算法）/c（规范化）/s（选择器）</strong>。<strong>签哪些头、覆盖多少正文是攻击突破口</strong>。</p></blockquote>
 <h3>十九、DMARC：把 From 与认证结果对齐</h3>
 <p>SPF 和 DKIM 有两个共同缺陷：</p>
-<ul><li>两者都<strong>不验证显示给最终用户的 From 命令中的域名</strong>。即使邮件通过 SPF 和 DKIM 验证，发件人真实性仍然存疑。</li><li>两者都<strong>没有告诉收件方在验证失败时应采取什么行动</strong>。</li></ul>
+<ol><li>两者都<strong>不验证显示给最终用户的 From 命令中的域名</strong>。即使邮件通过 SPF 和 DKIM 验证，发件人真实性仍然存疑。</li><li>两者都<strong>没有告诉收件方在验证失败时应采取什么行动</strong>。</li></ol>
 <p>DMARC 解决了这两个问题。它引入<strong>多认证标识符对齐机制</strong>，把 From 命令中的身份与 SPF 或 DKIM 的认证结果相互关联，并明确告知收件方 MTA 在验证失败时遵循的操作。</p>
 <p>关键标签：</p>
 <div class="table-wrap"><table><thead><tr><th>标签</th><th>含义</th></tr></thead><tbody><tr><td>v</td><td>版本，如 <code>v=DMARC1</code></td></tr><tr><td>p</td><td>验证失败的处理策略：<code>reject</code> 拒绝、<code>quarantine</code> 标记可疑</td></tr><tr><td>sp</td><td>对所有子域使用的 DMARC 策略</td></tr><tr><td>rua</td><td>接收 DMARC 汇总报告的邮箱，如 <code>mailto:alice@a.com</code></td></tr><tr><td>ruf</td><td>接收取证报告的邮箱</td></tr></tbody></table></div>
@@ -259,7 +259,7 @@ D --&gt; E[按 p 策略: 接收/隔离/拒绝]
 <blockquote><p>✍️ DMARC 补两大缺陷：<strong>SPF/DKIM 都不验证用户看到的 From，也不说失败怎么办</strong>。引入<strong>多认证标识符对齐</strong>，标签 <strong>v/p（reject/quarantine）/sp/rua/ruf</strong>，对齐分严格与宽松模式。</p></blockquote>
 <h3>二十、木桶效应：认证链最薄弱的环节</h3>
 <p>即便有 SPF/DKIM/DMARC 三层防护，邮件真实性仍遵循<strong>木桶效应——取决于身份验证链中最薄弱的环节</strong>。原因有三：</p>
-<ul><li>不同电子邮件组件之间必然存在不一致：受不同身份验证机制保护的实体并不一致。</li><li>邮件认证涉及多种角色，每个角色承担的安全责任不同。</li><li>不同邮件服务可能采用不同的处理策略来实施认证。</li></ul>
+<ol><li>不同电子邮件组件之间必然存在不一致：受不同身份验证机制保护的实体并不一致。</li><li>邮件认证涉及多种角色，每个角色承担的安全责任不同。</li><li>不同邮件服务可能采用不同的处理策略来实施认证。</li></ol>
 <p>从攻击者角度看，成功完成身份假冒需要满足两个条件之一：</p>
 <blockquote><p>✍️ 木桶效应=<strong>真实性取决于认证链最薄弱环节</strong>。组件不一致、角色责任不一、策略各异。假冒成功需：<strong>MUA 显示错误地址，或 MTA 错误验证身份</strong>。所有攻击都在制造“验证字段”与“显示字段”的不一致。</p></blockquote>
 <ul><li><strong>收件人的 MUA 展示了错误的发件人地址</strong>（用户看到的是合法地址）；</li><li><strong>收件人的 MTA 错误地验证了发件人身份</strong>（系统认为假冒邮件通过认证）。</li></ul>
@@ -271,7 +271,7 @@ D --&gt; E[按 p 策略: 接收/隔离/拒绝]
 <blockquote><p>✍️ 三类场景：<strong>共享 MTA</strong>（同供应商账号改字段）、<strong>直接 MTA</strong>（自建服务器任意指定，必达）、<strong>转发 MTA</strong>（滥用转发服务）。转发最危险——收件方认为是合法 MTA、绕过严格策略、还被附加不该有的 DKIM 签名背书。</p></blockquote>
 <h3>二十二、标识符不一致攻击</h3>
 <p><strong>身份验证标识符</strong>指认证机制所检查的发件人身份信息。由于不同机制依赖的标识符不完全相同，而 MTA 和 MUA 对待各种标识符的态度又模棱两可，攻击者就有了绕过认证的机会。典型手法：</p>
-<ul><li><strong>空 Mail From 攻击</strong>：RFC 5321 允许邮件带空的 Mail From（用于回弹等特殊邮件），SPF 规定此时收件方 MTA 必须根据 HELO 字段做验证。攻击者把 Mail From 设为空，在 HELO 中指定自己控制的域名，使 SPF 只检查攻击者的域名，从而绕过 SPF。</li><li><strong>多 From 标头攻击</strong>：RFC 5322 规定含多个 From 的邮件通常应被拒绝，但仍有供应商不遵循。攻击者构造多个 From，让 MUA 显示合法的 <code>Alice@a.com</code>，而 MTA 用 <code>fake@attack.com</code> 做 DMARC 验证。</li><li><strong>多电子邮件地址攻击</strong>：RFC 5322 允许 From 中含多个地址（并用 SENDER 指明实际发件人）。攻击者利用这点，让 MUA 显示 <code>alice@a.com</code>，MTA 却用 <code>fake@attack.com</code> 执行 DMARC 验证。</li><li><strong>不存在子域名攻击</strong>：攻击者假冒合法供应商的<strong>不存在子域名</strong>发信，该子域没有发布 SPF 记录，SPF 无法验证，邮件被贴上 <code>none</code> 结果，收件方通常不直接拒绝。又因 RFC 2821 规定域名无 MX 时用 A 记录，加上许多网站部署通配符 DNS A 记录，使这种攻击更为适用。</li></ul>
+<ol><li><strong>空 Mail From 攻击</strong>：RFC 5321 允许邮件带空的 Mail From（用于回弹等特殊邮件），SPF 规定此时收件方 MTA 必须根据 HELO 字段做验证。攻击者把 Mail From 设为空，在 HELO 中指定自己控制的域名，使 SPF 只检查攻击者的域名，从而绕过 SPF。</li><li><strong>多 From 标头攻击</strong>：RFC 5322 规定含多个 From 的邮件通常应被拒绝，但仍有供应商不遵循。攻击者构造多个 From，让 MUA 显示合法的 <code>Alice@a.com</code>，而 MTA 用 <code>fake@attack.com</code> 做 DMARC 验证。</li><li><strong>多电子邮件地址攻击</strong>：RFC 5322 允许 From 中含多个地址（并用 SENDER 指明实际发件人）。攻击者利用这点，让 MUA 显示 <code>alice@a.com</code>，MTA 却用 <code>fake@attack.com</code> 执行 DMARC 验证。</li><li><strong>不存在子域名攻击</strong>：攻击者假冒合法供应商的<strong>不存在子域名</strong>发信，该子域没有发布 SPF 记录，SPF 无法验证，邮件被贴上 <code>none</code> 结果，收件方通常不直接拒绝。又因 RFC 2821 规定域名无 MX 时用 A 记录，加上许多网站部署通配符 DNS A 记录，使这种攻击更为适用。</li></ol>
 <p>这四种手法的共同点：<strong>让 MUA 与 MTA “看到的发件人”不是同一个</strong>。</p>
 <blockquote><p>✍️ 标识符不一致四攻击：<strong>空 Mail From（改查 HELO）、多 From 标头、多邮件地址、不存在子域名（SPF 结果 none）</strong>。共同点=<strong>让 MUA 显示的与 MTA 验证的不是同一个发件人</strong>。</p></blockquote>
 <h3>二十三、身份验证结果注入攻击</h3>
@@ -283,18 +283,19 @@ D --&gt; E[按 p 策略: 接收/隔离/拒绝]
 <h3>二十四、DKIM 的弱点与标头/正文欺骗</h3>
 <p>DKIM 用数字签名防篡改，但有两个弱点：</p>
 <blockquote><p>✍️ DKIM 两弱点=<strong>不能防重放、允许向已签名消息附加头或正文</strong>。标头欺骗=<strong>h= 标签签名头可选且常不全，加第二个 Subject 让 MUA 显示恶意</strong>；正文欺骗=<strong>l= 标签只签前 N 字节，后面追加恶意内容</strong>。</p></blockquote>
-<ul><li><strong>不能防重放攻击</strong>：一段被合法签名的邮件可以被原样重复发送。</li><li><strong>允许攻击者向被签名保护的消息中附加额外邮件头甚至正文</strong>：签名只覆盖指定的头与部分正文，未覆盖部分可随意添加。</li></ul>
+<ol><li><strong>不能防重放攻击</strong>：一段被合法签名的邮件可以被原样重复发送。</li><li><strong>允许攻击者向被签名保护的消息中附加额外邮件头甚至正文</strong>：签名只覆盖指定的头与部分正文，未覆盖部分可随意添加。</li></ol>
 <p>由此产生两类欺骗：</p>
 <ul><li><strong>邮件标头欺骗</strong>：RFC 6376 列出 19 个建议签名的头，但只有 From 是必须签名的。DKIM 对头的签名由 DKIM-Signature 的 <code>h=</code> 标签决定，是可选的。若 <code>h=</code> 不完整，攻击者可修改未受保护的头而不使签名失效；更狡猾的是在签名邮件中<strong>额外附加一个 Subject 头</strong>——DKIM 组件用原始 Subject 验证，MUA 却显示攻击者添加的那个。</li><li><strong>邮件正文欺骗</strong>：利用 DKIM-Signature 的 <code>l=</code> 标签（本用于邮件列表中不同长度正文）。该标签只签名正文的前 N 字节，攻击者在 N 字节后追加恶意内容，签名仍然有效。若 Content-Type 头也未被签名保护，还能改变邮件结构，使 MUA 只显示恶意内容。</li></ul>
 <h3>二十五、转发服务与 DKIM 欺骗</h3>
 <p>攻击者可以滥用电子邮件转发服务发送假冒邮件，因为转发服务会 provide 更高的安全背书：</p>
-<ul><li>攻击者在转发服务上注册合法账户，并把转发目标设为受害者地址。</li><li>假冒邮件从知名 MTA 发出，收件方 MTA 通常直接接受。</li><li>当接收人域名与转发服务器域名相同时，还能绕过 SPF 和 DMARC。</li></ul>
+<ol><li>攻击者在转发服务上注册合法账户，并把转发目标设为受害者地址。</li><li>假冒邮件从知名 MTA 发出，收件方 MTA 通常直接接受。</li><li>当接收人域名与转发服务器域名相同时，还能绕过 SPF 和 DMARC。</li></ol>
 <p>更关键的是，RFC 建议转发服务器在转发邮件时<strong>添加自己的 DKIM 签名</strong>。于是攻击者可以滥用这一点，让转发服务为假冒邮件附加<strong>合法的 DKIM 签名</strong>——前提是转发服务器在没有严格验证邮件真实性的情况下，对所有转发邮件一律加签。这样一封伪造 alice@a.com 的邮件，就带上了 a.com 转发生成的合法签名，MUA 显示可信，攻击得逞。</p>
 <h3>本章主线总结：多协议、多角色、多服务的薄弱环节</h3>
 <p>本章所有攻击，最终都可以归结为三类薄弱环节：</p>
 <ul><li><strong>多协议之间的薄弱环节</strong>：电子邮件规范模糊复杂、缺乏最佳实践标准，身份认证验证过程是薄弱环节。在基于链的认证结构中，任何一环失败都会使整条认证链失效。</li><li><strong>多角色之间的薄弱环节</strong>：身份认证涉及<strong>发件方、接收方、转发者、用户界面维护者（MUA）</strong>四个重要角色，许多服务并未在所有角色中实施正确的安全策略。</li><li><strong>多服务之间的薄弱环节</strong>：不同邮件服务配置与实现不同，安全策略差异让攻击者有机可乘；一些供应商处理头不明确的邮件时偏离 RFC 规范。</li></ul>
 <p>记住这一章最重要的一句话：<strong>邮件的真实性不取决于某一项认证技术，而取决于整条认证链中最容易被“理解差异”利用的那一环。</strong></p>
-<blockquote><p><strong>小结</strong>：✍️ 抄下来 · 考前背这一页 把各节的「记这里」串成这 8 行。正文不挖空，抄完再回来打勾自测。 <strong>四类代理</strong>：MUA 编写收发、MSA 接收提交、MTA 之间投递、MDA 放入邮箱；<strong>一封邮件跨多代理，各代理看到的发件人字段可能不同</strong>。 <strong>三大协议</strong>：SMTP 推（端口 25，三阶段，<strong>Mail From ≠ From</strong>）；POP3 离线拉本地（110）；IMAP4 在线同步（143）。MIME 用编码传附件。 <strong>恶意代码</strong>：病毒需宿主、木马伪装不复制、Rootkit 隐藏（Ring0/DKOM）、蠕虫独立传播（Probing→Exploit→Replicate→Payload）、僵尸网络受 C&amp;C 控制。 <strong>钓鱼根源</strong>：原始 SMTP <strong>无发件人身份验证</strong>；伪造 Mail From/From、显示名、相似域名与 Unicode 同形字。 <strong>三层认证</strong>：SPF 查 IP（DNS TXT，a/mx/ip4/include/all，+ - ~ ?）；DKIM 数字签名（v/a/c/s）；DMARC 对齐 From 并给 p 策略。 <strong>木桶效应</strong>：真实性取决于认证链最薄弱环节；假冒成功=<strong>MUA 显示错地址或 MTA 错误验证</strong>，核心是“验证字段≠显示字段”。 <strong>不一致攻击</strong>：空 Mail From、多 From、多地址、不存在子域名；<strong>三类 MTA 场景</strong>=共享/直接/转发，转发会为假冒邮件附加合法 DKIM 背书。 <strong>注入与 DKIM 欺骗</strong>：验证结果注入用畸形域名分裂解析链（括号/引号/@）；DKIM 不能防重放、h= 头可选、l= 只签前 N 字节。</p></blockquote>
+<blockquote><p>把各节的「记这里」串成这 8 行。正文不挖空，抄完再回来打勾自测。</p></blockquote>
+<ol><li><strong>四类代理</strong>：MUA 编写收发、MSA 接收提交、MTA 之间投递、MDA 放入邮箱；<strong>一封邮件跨多代理，各代理看到的发件人字段可能不同</strong>。</li><li><strong>三大协议</strong>：SMTP 推（端口 25，三阶段，<strong>Mail From ≠ From</strong>）；POP3 离线拉本地（110）；IMAP4 在线同步（143）。MIME 用编码传附件。</li><li><strong>恶意代码</strong>：病毒需宿主、木马伪装不复制、Rootkit 隐藏（Ring0/DKOM）、蠕虫独立传播（Probing→Exploit→Replicate→Payload）、僵尸网络受 C&amp;C 控制。</li><li><strong>钓鱼根源</strong>：原始 SMTP <strong>无发件人身份验证</strong>；伪造 Mail From/From、显示名、相似域名与 Unicode 同形字。</li><li><strong>三层认证</strong>：SPF 查 IP（DNS TXT，a/mx/ip4/include/all，+ - ~ ?）；DKIM 数字签名（v/a/c/s）；DMARC 对齐 From 并给 p 策略。</li><li><strong>木桶效应</strong>：真实性取决于认证链最薄弱环节；假冒成功=<strong>MUA 显示错地址或 MTA 错误验证</strong>，核心是“验证字段≠显示字段”。</li><li><strong>不一致攻击</strong>：空 Mail From、多 From、多地址、不存在子域名；<strong>三类 MTA 场景</strong>=共享/直接/转发，转发会为假冒邮件附加合法 DKIM 背书。</li><li><strong>注入与 DKIM 欺骗</strong>：验证结果注入用畸形域名分裂解析链（括号/引号/@）；DKIM 不能防重放、h= 头可选、l= 只签前 N 字节。</li></ol>
 <h3>自测（会背就打钩）</h3>
 <ul><li>四类代理职责，SMTP 三阶段与 Mail From/From 区别</li><li>POP3 与 IMAP4 的端口、离线/在线差异</li><li>病毒/木马/Rootkit/蠕虫/僵尸网络的区别</li><li>SPF 匹配机制与限定词、DKIM 标签、DMARC 标签</li><li>木桶效应与身份假冒成功的两个条件</li><li>三类 MTA 攻击场景，转发为什么最危险</li><li>四种标识符不一致攻击与验证结果注入原理</li></ul>
       </div>

@@ -88,7 +88,7 @@
 <p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
 <blockquote><p>计算机网络基础与常用分析工具 ｜ 授课：郭山清、刘晓峰 · 网络空间安全学院这一章是整个课程的"地基"：先建立网络空间的宏观认知，再补齐计算机网络的底层概念，最后上手三件吃饭家伙——<strong>tcpdump、Wireshark、Scapy</strong>。后面所有攻击与防御实验，都建立在本章的协议理解与抓包能力之上。</p></blockquote>
 <h3>本章学完你要能回答的 6 个问题</h3>
-<ul><li>什么是"网络空间"？它和"网络空间安全""网络安全"是什么关系？</li><li>数据在分层模型里是怎么被一层层封装、又一层层拆开的？</li><li>IP 地址、MAC 地址、端口各自解决什么问题？为什么三者缺一不可？</li><li>子网掩码和 CIDR 到底在"划"什么？</li><li>交换机凭什么知道该把数据帧从哪个口转发出去？路由器又凭什么？</li><li>tcpdump、Wireshark、Scapy 分别适合在什么场景用？</li></ul>
+<ol><li>什么是"网络空间"？它和"网络空间安全""网络安全"是什么关系？</li><li>数据在分层模型里是怎么被一层层封装、又一层层拆开的？</li><li>IP 地址、MAC 地址、端口各自解决什么问题？为什么三者缺一不可？</li><li>子网掩码和 CIDR 到底在"划"什么？</li><li>交换机凭什么知道该把数据帧从哪个口转发出去？路由器又凭什么？</li><li>tcpdump、Wireshark、Scapy 分别适合在什么场景用？</li></ol>
 <h3>网络空间：一个诞生于科幻的概念</h3>
 <p><strong>网络空间（Cyberspace）</strong> 是哲学与计算机领域的一个抽象概念，指人运用信息通讯系统进行交互的虚拟空间。</p>
 <ul><li>词源很有意思：加拿大科幻作家 <strong>William Gibson（威廉·吉布森）</strong> 在 <strong>1982 年</strong> 发表于《Omni》杂志的短篇《Burning Chrome（燃烧的铬）》中首次创造这个词，随后在《Neuromancer（神经漫游者）》中被普及。</li><li>它包含三个基本要素：</li></ul>
@@ -188,7 +188,7 @@ flowchart TB
 <p><strong>以太网交换机</strong>连接多个网络设备并使其互相通信：</p>
 <ul><li><strong>二层交换机</strong>：支持物理层和数据链路层协议。</li><li><strong>三层交换机</strong>：额外支持网络层协议识别，可基于 IP 地址路由、划分多个子网。</li></ul>
 <p><strong>工作原理</strong>：</p>
-<ul><li>使用 <strong>CSMA/CD（载波侦听多路访问/冲突检测，IEEE 802.3）</strong>。</li><li>根据数据帧的<strong>目标 MAC 地址</strong>，查 MAC 地址—端口映射表，决定从哪个口转发。</li><li>广播地址（如 <code>FF:FF:FF:FF:FF:FF</code>）用于向所有端口转发。</li></ul>
+<ol><li>使用 <strong>CSMA/CD（载波侦听多路访问/冲突检测，IEEE 802.3）</strong>。</li><li>根据数据帧的<strong>目标 MAC 地址</strong>，查 MAC 地址—端口映射表，决定从哪个口转发。</li><li>广播地址（如 <code>FF:FF:FF:FF:FF:FF</code>）用于向所有端口转发。</li></ol>
 <p><strong>MAC 地址映射表的"自学习"过程</strong>：</p>
 <div class="table-wrap"><table><thead><tr><th>步骤</th><th>交换机动作</th></tr></thead><tbody><tr><td>1</td><td>映射表初始为空</td></tr><tr><td>2</td><td>收到帧时，把"源端口 + 源 MAC"写入映射表</td></tr><tr><td>3</td><td>目标未知则向所有端口广播</td></tr><tr><td>4</td><td>对方回复的帧又带来新的"源端口 + 源 MAC"，继续学习</td></tr></tbody></table></div>
 <blockquote><p>关键洞察：交换机是"<strong>learns by listening</strong>"——它靠偷看每个帧的源地址来 populate 表。这正是 ARP 欺骗、MAC 泛洪等攻击能奏效的土壤（第 3 章详述）。</p></blockquote>
@@ -257,7 +257,7 @@ flowchart LR
 <p>操作步骤要点：登录客户端查看网络接口、可监听网卡与 ARP 缓存表；用 tcpdump 监听 eth0；另开终端执行 ping 前<strong>先清空 ARP 缓存</strong>，避免已有缓存干扰观察。</p>
 <blockquote><p>思考：子网内 ping 与跨子网 ping，目标 MAC 分别是谁的？（提示：前者是目标主机，后者是网关。）</p></blockquote>
 <h3>实验 2：用 Wireshark 分析 Web 访问过程</h3>
-<ul><li>在 Client 上运行 Wireshark，监听 eth0 所有流量；</li><li>浏览器访问 <code>http://www.seclab.online</code>，随后结束访问；</li><li>根据捕获流量解释从访问到关闭浏览器全过程发生了哪些网络活动。</li></ul>
+<ol><li>在 Client 上运行 Wireshark，监听 eth0 所有流量；</li><li>浏览器访问 <code>http://www.seclab.online</code>，随后结束访问；</li><li>根据捕获流量解释从访问到关闭浏览器全过程发生了哪些网络活动。</li></ol>
 <p>重点关注：</p>
 <ul><li>域名解析涉及哪些 IP 包？请求与响应分别是什么？</li><li>ARP 解析中，<strong>网关的 MAC 地址</strong>是什么？</li><li>Client 与服务器的<strong>连接建立与拆除</strong>过程（三次握手 / 四次挥手）；</li><li>用<strong>协议流追踪</strong>功能提取 Web 访问中的 <strong>Cookie</strong> 信息。</li></ul>
 <h3>实验 3：用 Scapy 构造 ICMP 并复现 Smurf 攻击</h3>
@@ -274,7 +274,9 @@ flowchart LR
 </div>
 <blockquote><p>原理小结：Smurf = <strong>伪造源地址 + 广播 + 放大</strong>。类似的思路还出现在后面的 UDP 反射放大、DNS 反射放大攻击中，掌握这一章就能举一反三。</p></blockquote>
 <blockquote><p>✍️ Smurf = <strong>伪造源 IP + 广播 + 放大</strong>；同类套路还有 UDP 反射放大、DNS 反射放大。</p></blockquote>
-<blockquote><p><strong>小结</strong>：✍️ 抄下来 · 考前背这一页 上面每节的「记这里」串起来就是这 8 行 —— 抄在本子上，考前背这一页。 <strong>三要素</strong>：网络空间 = 载体(通讯系统) + 主体(网络用户) + 虚拟交互空间； Gibson 1982。<strong>三定义</strong>：网络空间(交互) → 网络空间安全(所有通信系统+数据+衍生安全) → 网络安全(软硬件+数据，CIA)。<strong>分层</strong>：OSI 七层是理论模型，TCP/IP 四层是现实实现；每层不检查数据，逐层封装/解封装。<strong>三层地址</strong>：端口=哪个应用，IP=哪台设备，MAC=哪块网卡。<strong>IP vs MAC</strong>：IP 逻辑地址会变(收件地址)，MAC 48位物理地址固定(身份证号)。<strong>子网/CIDR</strong>：<code>IP/前缀长度</code>，/24 可容纳 254 台；同子网 = IP 与掩码按位与。<strong>设备</strong>：交换机看 MAC、源 MAC 自学习、泛洪广播；路由器看 IP 连不同网、丢弃广播。<strong>工具+Smurf</strong>：tcpdump 看流量 / Wireshark 可视化 / Scapy 造包；Smurf = 伪造源IP + 广播 + 放大。</p></blockquote>
+<h2>✍️ 抄下来 · 考前背这一页</h2>
+<blockquote><p>上面每节的「记这里」串起来就是这 8 行 —— 抄在本子上，考前背这一页。</p></blockquote>
+<ol><li><strong>三要素</strong>：网络空间 = 载体(通讯系统) + 主体(网络用户) + 虚拟交互空间； Gibson 1982。</li><li><strong>三定义</strong>：网络空间(交互) → 网络空间安全(所有通信系统+数据+衍生安全) → 网络安全(软硬件+数据，CIA)。</li><li><strong>分层</strong>：OSI 七层是理论模型，TCP/IP 四层是现实实现；每层不检查数据，逐层封装/解封装。</li><li><strong>三层地址</strong>：端口=哪个应用，IP=哪台设备，MAC=哪块网卡。</li><li><strong>IP vs MAC</strong>：IP 逻辑地址会变(收件地址)，MAC 48位物理地址固定(身份证号)。</li><li><strong>子网/CIDR</strong>：<code>IP/前缀长度</code>，/24 可容纳 254 台；同子网 = IP 与掩码按位与。</li><li><strong>设备</strong>：交换机看 MAC、源 MAC 自学习、泛洪广播；路由器看 IP 连不同网、丢弃广播。</li><li><strong>工具+Smurf</strong>：tcpdump 看流量 / Wireshark 可视化 / Scapy 造包；Smurf = 伪造源IP + 广播 + 放大。</li></ol>
 <h3>自测（会背就打钩）</h3>
 <ul><li>说清网络空间三要素与三个安全定义的区别</li><li>OSI 七层是理论模型，TCP/IP 四层是现实实现</li><li>端口/IP/MAC 分别标识什么；IP 与 MAC 有何区别</li><li>/24 能容纳多少主机；如何判断同子网</li><li>交换机自学习与路由器转发的区别</li><li>三种工具的分工；Scapy 四种发送方式</li><li>Smurf 攻击 = 伪造源 IP + 广播 + 放大</li></ul>
       </div>

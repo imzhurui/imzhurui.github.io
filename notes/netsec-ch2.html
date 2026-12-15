@@ -88,7 +88,7 @@
 <p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
 <blockquote><p>网络基础漏洞 ｜ 授课：郭山清 · 网络空间安全学院第 1 章我们学会了"网络是怎么工作的"，这一章开始问一个更尖锐的问题：<strong>网络为什么会出问题？</strong> 先厘清 Bug、漏洞、利用这三个词，再系统认识漏洞的分类，最后落到网络场景——报文头、协议、认证、网络流四类攻击。</p></blockquote>
 <h3>这一章的 4 个关键问题</h3>
-<ul><li>Bug、Vulnerability（漏洞）、Exploit（利用）到底有什么区别？</li><li>漏洞有多少种？内存相关、数据扩展、硬编码分别指什么？</li><li>攻击者在网络分层模型里能站在什么位置、攻击哪一层？</li><li>面向报文头 / 协议 / 认证 / 网络流的攻击，各有哪些经典手法？</li></ul>
+<ol><li>Bug、Vulnerability（漏洞）、Exploit（利用）到底有什么区别？</li><li>漏洞有多少种？内存相关、数据扩展、硬编码分别指什么？</li><li>攻击者在网络分层模型里能站在什么位置、攻击哪一层？</li><li>面向报文头 / 协议 / 认证 / 网络流的攻击，各有哪些经典手法？</li></ol>
 <blockquote><p>这是全章的地基，考试常考定义辨析。</p></blockquote>
 <p><strong>缺陷（Bugs）</strong>：软件程序中的错误或弱点，通常导致程序运行异常、崩溃或产生不正确结果。成因包括编程错误、设计失误、硬件限制、与其他系统的兼容问题等。</p>
 <p><strong>漏洞（Vulnerabilities）</strong>：系统<strong>需求、设计、实现或运行</strong>中的缺陷或弱点，可能被意外触发或故意利用，并导致安全威胁或违反系统安全政策。—— NIST 定义。</p>
@@ -235,7 +235,9 @@ flowchart TB
 <div class="table-wrap"><table><thead><tr><th>目标</th><th>手法</th></tr></thead><tbody><tr><td>关闭服务</td><td>用数据包淹没；打开大量连接</td></tr><tr><td>关闭网络</td><td>用大量数据包淹没；<strong>广播数据包造成最大损害</strong></td></tr><tr><td>关闭计算机</td><td>用多个服务的数据包淹没；<strong>广播风暴</strong></td></tr></tbody></table></div>
 <blockquote><p>嗅探与洪泛是"网络流"的一体两面：前者<strong>偷看</strong>流量（第 1 章的 tcpdump/Wireshark），后者<strong>用流量压垮</strong>目标。</p></blockquote>
 <blockquote><p>✍️ 网络流一体两面：<strong>洪泛</strong>（流量压垮）+ <strong>嗅探</strong>（偷看流量）。</p></blockquote>
-<blockquote><p><strong>小结</strong>：✍️ 抄下来 · 考前背这一页 上面每节的「记这里」串起来就是这 8 行 —— 抄在本子上，考前背这一页。 <strong>三概念</strong>：Bug=程序错误；漏洞=可被利用的安全弱点；利用=触发漏洞的工具。链：Bug→漏洞→利用→攻击。<strong>漏洞三来源</strong>：设计错、实现错、配置错。<strong>网络四攻击</strong>：报文头（Ping of Death）、协议（SYN Flood）、认证（地址可伪造）、网络流（洪泛/嗅探）。<strong>Ping of Death</strong>：偏移 65528 + 长度 100，重组超过 65535 字节。<strong>SYN Flood</strong>：只发 SYN 不回 ACK，耗尽服务器连接缓冲区。<strong>四种认证</strong>：用户对主机、主机对主机、用户对用户、主机对用户。<strong>分层</strong>：每层不检查数据，payload 可塞进任意层。<strong>广播=放大器</strong>：Smurf / 广播洪泛 / 广播风暴。</p></blockquote>
+<h2>✍️ 抄下来 · 考前背这一页</h2>
+<blockquote><p>上面每节的「记这里」串起来就是这 8 行 —— 抄在本子上，考前背这一页。</p></blockquote>
+<ol><li><strong>三概念</strong>：Bug=程序错误；漏洞=可被利用的安全弱点；利用=触发漏洞的工具。链：Bug→漏洞→利用→攻击。</li><li><strong>漏洞三来源</strong>：设计错、实现错、配置错。</li><li><strong>网络四攻击</strong>：报文头（Ping of Death）、协议（SYN Flood）、认证（地址可伪造）、网络流（洪泛/嗅探）。</li><li><strong>Ping of Death</strong>：偏移 65528 + 长度 100，重组超过 65535 字节。</li><li><strong>SYN Flood</strong>：只发 SYN 不回 ACK，耗尽服务器连接缓冲区。</li><li><strong>四种认证</strong>：用户对主机、主机对主机、用户对用户、主机对用户。</li><li><strong>分层</strong>：每层不检查数据，payload 可塞进任意层。</li><li><strong>广播=放大器</strong>：Smurf / 广播洪泛 / 广播风暴。</li></ol>
 <h3>自测（会背就打钩）</h3>
 <ul><li>说清 Bug、漏洞、利用三者区别</li><li>说出网络漏洞四大类及代表攻击</li><li>解释 SYN Flood 为什么能耗尽服务器</li></ul>
       </div>

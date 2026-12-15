@@ -139,7 +139,7 @@
 <h3>七、解析的四个角色与一次完整查询</h3>
 <p>DNS 的四个关键角色是：<strong>递归解析服务器、根服务器、TLD 服务器、权威服务器</strong>。</p>
 <p>以用户查询 <code>www.sdu.edu.cn</code> 为例，可以这样走：</p>
-<ul><li>主机先配置了递归解析器（常见来源是 ISP，也可使用公共解析服务）。</li><li>主机向递归解析器发送查询。</li><li>递归解析器检查缓存，有未过期答案就直接返回。</li><li>缓存未命中，递归解析器去问根：根返回 <code>.cn</code> 的 TLD 服务器信息。</li><li>递归解析器去问 <code>.cn</code> TLD：得到 <code>edu.cn</code> 相关权威服务器信息。</li><li>继续向下查询，直到获得 <code>www.sdu.edu.cn</code> 的最终资源记录。</li><li>结果返回用户，并按 TTL 缓存在递归解析器中。</li></ul>
+<ol><li>主机先配置了递归解析器（常见来源是 ISP，也可使用公共解析服务）。</li><li>主机向递归解析器发送查询。</li><li>递归解析器检查缓存，有未过期答案就直接返回。</li><li>缓存未命中，递归解析器去问根：根返回 <code>.cn</code> 的 TLD 服务器信息。</li><li>递归解析器去问 <code>.cn</code> TLD：得到 <code>edu.cn</code> 相关权威服务器信息。</li><li>继续向下查询，直到获得 <code>www.sdu.edu.cn</code> 的最终资源记录。</li><li>结果返回用户，并按 TTL 缓存在递归解析器中。</li></ol>
 <p><strong>“递归”与“迭代”的区别</strong>：</p>
 <ul><li>递归查询：客户端请解析器“替我查到最终答案”，解析器承担逐级查询工作。</li><li>迭代查询：解析器问某一级服务器时，对方不负责全程代办，只给出下一步线索。</li></ul>
 <p>所以常见说法是：<strong>主机对递归解析器通常发起递归查询；递归解析器向上通常进行迭代查询。</strong> 递归解析器处在用户和权威体系之间，对用户隐藏了逐级询问的细节。</p>
@@ -159,7 +159,7 @@
 <p>头部关键字段：</p>
 <div class="table-wrap"><table><thead><tr><th>字段</th><th>作用</th></tr></thead><tbody><tr><td>Transaction ID（TXID）</td><td>16 位，匹配查询与响应</td></tr><tr><td>Flags</td><td>查询/响应、递归期望、授权回答等标志</td></tr><tr><td>QDCOUNT</td><td>问题区记录数</td></tr><tr><td>ANCOUNT</td><td>回答区记录数</td></tr><tr><td>NSCOUNT</td><td>授权区记录数</td></tr><tr><td>ARCOUNT</td><td>附加区记录数</td></tr></tbody></table></div>
 <p>四个正文区域：</p>
-<ul><li><strong>Question</strong>：查询的域名与类型。</li><li><strong>Answer</strong>：直接答案，如对应的 A 记录。</li><li><strong>Authority</strong>：授权信息，常见为 NS 记录。</li><li><strong>Additional</strong>：附加信息，如权威服务器的 IP，帮助下一步查询。</li></ul>
+<ol><li><strong>Question</strong>：查询的域名与类型。</li><li><strong>Answer</strong>：直接答案，如对应的 A 记录。</li><li><strong>Authority</strong>：授权信息，常见为 NS 记录。</li><li><strong>Additional</strong>：附加信息，如权威服务器的 IP，帮助下一步查询。</li></ol>
 <p><strong>安全上最重要的字段</strong>是 TXID、源端口、问题区和 Flags。缓存污染攻击能否成功，几乎就是在考伪造响应能否通过这几项匹配检查。</p>
 <blockquote><p>✍️ DNS 端口=<strong>53</strong>，可用 TCP/UDP。头部=<strong>TXID + Flags + 四个计数</strong>；正文=Question/Answer/Authority/Additional。</p></blockquote>
 <h3>十、攻击总览与 DNS 的原始信任假设</h3>
@@ -195,7 +195,7 @@
 2^32 ≈ 42.9 亿</code></pre>
 <p>暴力穷举不仅在真实响应返回前的时间窗口内很难完成，而且大量无关注询包本身也会暴露攻击行为。</p>
 <p>还要满足三个一致：</p>
-<ul><li><strong>IP 层信息对应</strong>：请求与响应的地址、端口要互换一致。</li><li><strong>TXID 一致</strong>：响应必须匹配正在进行的查询。</li><li><strong>Question 一致</strong>：防止把 A 问题的答案注入 B 问题。</li></ul>
+<ol><li><strong>IP 层信息对应</strong>：请求与响应的地址、端口要互换一致。</li><li><strong>TXID 一致</strong>：响应必须匹配正在进行的查询。</li><li><strong>Question 一致</strong>：防止把 A 问题的答案注入 B 问题。</li></ol>
 <p>攻击者主动向目标递归服务器发起自己知道的查询，就能控制问题区内容，这就是“自问自答”思路。但源端口和 TXID 仍需要猜，因此不能靠简单枚举稳定成功。</p>
 <p><strong>考试表达</strong>：旁路缓存污染的难点是“无法看到真实查询 + 需要猜中匹配字段 + 必须抢在真实响应之前 + 只能利用很小的竞速窗口”。</p>
 <blockquote><p>✍️ 接受条件：<strong>IP/端口对应 + TXID 相同 + Question 相同 + 抢先到达</strong>。源端口和 TXID 各 16 位，组合空间 <strong>2^32≈42.9 亿</strong>。</p></blockquote>
@@ -219,7 +219,7 @@
 <h3>十六、DNS 反射放大：小请求如何换来大流量</h3>
 <p>反射放大属于 DDoS。攻击者伪造源 IP 为受害者，向开放的递归解析器发送查询；解析器把响应发回受害者，形成<strong>反射</strong>。如果响应远大于请求，就形成<strong>放大</strong>。</p>
 <p>典型过程：</p>
-<ul><li>在互联网寻找大量允许公开查询的递归服务器。</li><li>伪造受害者 IP 发送 DNS 查询。</li><li>查询较大或较复杂的资源记录，放大响应。</li><li>大量响应涌向受害者，占满带宽或处理资源。</li></ul>
+<ol><li>在互联网寻找大量允许公开查询的递归服务器。</li><li>伪造受害者 IP 发送 DNS 查询。</li><li>查询较大或较复杂的资源记录，放大响应。</li><li>大量响应涌向受害者，占满带宽或处理资源。</li></ol>
 <p>课件给出的量级是通常可达 <strong>20–50 倍</strong>。放大依赖三个条件：</p>
 <ul><li>存在大量<strong>开放递归服务器</strong>。</li><li>网络边界没有有效阻止<strong>源地址伪造</strong>。</li><li>查询类型或记录集合能让<strong>响应显著大于请求</strong>。</li></ul>
 <p>防御对应三条线：<strong>递归服务器限制服务范围并限速；网络入口做源地址校验；目标侧清洗异常 UDP/53 流量。</strong> 开放递归不是“方便他人”这么简单，它可能变成攻击放大器。</p>
@@ -228,7 +228,7 @@
 <p>DNS 重绑定（DNS Rebinding）攻击的是<strong>浏览器同源策略</strong>，不是直接篡改权威 DNS 记录。</p>
 <p>正常浏览器认为：同一个源（协议 + 域名 + 端口）下的页面可以继续向该源发请求；不同源之间默认受限。重绑定攻击利用“域名没变、解析地址变了”这一点。</p>
 <p>典型流程：</p>
-<ul><li>诱导用户访问攻击者控制的域名，例如 <code>evil.example</code>。</li><li>第一次解析到攻击者的公网服务器，返回含恶意 JavaScript 的页面。</li><li>恶意域名记录设置很短 TTL。</li><li>页面中的 JavaScript 持续向同一个域名发请求。</li><li>TTL 过期后，域名被解析到内网地址，例如 <code>192.168.1.1</code>。</li><li>浏览器仍认为访问的是同一个源，于是允许脚本读取内网服务响应或执行操作。</li></ul>
+<ol><li>诱导用户访问攻击者控制的域名，例如 <code>evil.example</code>。</li><li>第一次解析到攻击者的公网服务器，返回含恶意 JavaScript 的页面。</li><li>恶意域名记录设置很短 TTL。</li><li>页面中的 JavaScript 持续向同一个域名发请求。</li><li>TTL 过期后，域名被解析到内网地址，例如 <code>192.168.1.1</code>。</li><li>浏览器仍认为访问的是同一个源，于是允许脚本读取内网服务响应或执行操作。</li></ol>
 <p><strong>关键点</strong>：浏览器按“源”判断权限，而源使用的是域名；攻击者改变这个域名背后的 IP，使脚本从访问公网切换到访问内网。</p>
 <p>重绑定成立的常见条件包括：TTL 很短、恶意页面能在后台持续发请求、浏览器/网络没有对解析变化后的私网地址进行拦截、内网服务本身缺乏额外认证。防御可从浏览器、DNS 解析、企业出口和内网服务认证多层入手。</p>
 <blockquote><p>✍️ 同一域名先解析到<strong>公网恶意页</strong>，TTL 过期后再解析到<strong>内网 IP</strong>；浏览器仍按同一域名视为同源，放行恶意 JS。</p></blockquote>
@@ -268,19 +268,20 @@
 <p><strong>环境角色</strong>：攻击者、受害者、递归服务器、钓鱼网站服务器、互联网实验区。实验包含 <code>test.seclab.online</code> 的权威服务器与网站服务。</p>
 <p><strong>为什么实验要固定源端口</strong>：真实攻击中源端口与 TXID 共同构成 32 位门槛。为了在课堂时间内稳定复现，实验把 BIND9 的查询源端口固定，降低随机性；同时权威服务器可延迟响应，把 TTL 设为较短，以扩大攻击窗口。</p>
 <p><strong>流程要点</strong>：</p>
-<ul><li>查询目标域的权威地址，确定伪造响应的源 IP。</li><li>将递归服务器源端口固定化。</li><li>使用 Scapy 构造带恶意 A 记录的 DNS 响应。</li><li>在真实响应返回前批量尝试不同 TXID。</li><li>受害者定时发起查询，提高获得新查询窗口的机会。</li><li>一旦伪造响应被接受，错误映射写入缓存，受害者被引向钓鱼站点。</li><li>在钓鱼站点配置反向代理，观察实验环境中的登录行为。</li></ul>
+<ol><li>查询目标域的权威地址，确定伪造响应的源 IP。</li><li>将递归服务器源端口固定化。</li><li>使用 Scapy 构造带恶意 A 记录的 DNS 响应。</li><li>在真实响应返回前批量尝试不同 TXID。</li><li>受害者定时发起查询，提高获得新查询窗口的机会。</li><li>一旦伪造响应被接受，错误映射写入缓存，受害者被引向钓鱼站点。</li><li>在钓鱼站点配置反向代理，观察实验环境中的登录行为。</li></ol>
 <p><strong>结论</strong>：缓存污染需要“查询正在等待 + 响应字段匹配 + 伪造响应抢先”。固定源端口、延迟权威响应和短 TTL 都是为了放大教学实验中的可攻击性，不代表生产网络本来如此脆弱。</p>
 <blockquote><p>✍️ 实验把 BIND9 <strong>源端口固定</strong>，权威<strong>延迟响应 + TTL=10 秒</strong>扩大窗口；Scapy 猜 TXID，把恶意 A 记录写入缓存。</p></blockquote>
 <h4>21.2 实验二：DNS 反射放大</h4>
 <p><strong>目标</strong>：理解 DNS 递归查询流程；使用 Scapy 构造 ANY 查询；伪造受害者源 IP；测量请求与响应大小，计算放大倍率；验证限速防御。</p>
 <p><strong>环境角色</strong>：攻击者、受害者、权威服务器、递归服务器区。递归服务器只能查询指定实验域的记录。</p>
 <p><strong>流程要点</strong>：</p>
-<ul><li>在攻击者主机构造 DNS ANY 请求。</li><li>将源 IP 伪造成受害者 IP。</li><li>向多个递归服务器高速发送请求。</li><li>分别统计攻击者发出的请求大小与受害者收到的响应大小。</li><li>计算放大倍率：响应流量 / 请求流量。</li><li>在递归服务器配置 Rate Limiting。</li><li>重复攻击，比较限速前后的流量与效果。</li></ul>
+<ol><li>在攻击者主机构造 DNS ANY 请求。</li><li>将源 IP 伪造成受害者 IP。</li><li>向多个递归服务器高速发送请求。</li><li>分别统计攻击者发出的请求大小与受害者收到的响应大小。</li><li>计算放大倍率：响应流量 / 请求流量。</li><li>在递归服务器配置 Rate Limiting。</li><li>重复攻击，比较限速前后的流量与效果。</li></ol>
 <p><strong>结论</strong>：反射放大的三个支点是“开放递归 + 源地址可伪造 + 响应更大”。实验中的 ANY 查询用于展示放大原理；真实环境中 ANY 的可用性与响应规模取决于服务器配置，不能认为任何服务器都会返回全部记录。</p>
 <blockquote><p>✍️ Scapy 构造 <strong>ANY 查询</strong>并伪造受害者源 IP→多递归器反射→统计响应/请求算倍率→递归器 <strong>Rate Limiting</strong> 前后对比。</p></blockquote>
 <h3>本章主线总结：把攻击与防御一一对应</h3>
 <blockquote><p>DNS 的正常依赖是“层级委派 + 逐级查询 + 缓存加速”。攻击者分别破坏它的可用性、答案真实性和浏览器信任边界：<strong>DDoS 耗资源，劫持改结果，缓存污染让假结果扩散，反射放大借服务器打受害者，重绑定借同源策略进入内网</strong>。防御则是多层的：<strong>Anycast/缓存/限流保可用，源端口与 TXID 随机化及 DNS Cookie 防注入，DoT/DoH/DoQ 保护传输，DNSSEC 签名验证保真实，重绑定则需要浏览器与网络共同约束。</strong></p></blockquote>
-<blockquote><p><strong>小结</strong>：✍️ 抄下来 · 考前背这一页 把上面各节的「记这里」串成这 8 行。正文不挖空，抄完再回来自测。 <strong>域名与区域</strong>：域名是树形节点，区域是实际管理的数据范围；父区用 <strong>NS</strong> 委派子域。 <strong>RR 类型</strong>：A=IPv4，AAAA=IPv6，NS=权威，MX=邮件，CNAME=别名，SOA=区域起点。 <strong>解析链路</strong>：主机→<strong>递归→根→TLD→权威</strong>→返回缓存；13 个根是逻辑身份，Anycast 对应大量物理节点。 <strong>缓存</strong>：TTL 内直接用，过期重查；负缓存缓存 <strong>NXDOMAIN</strong>；缓存导致换 IP 后存在旧答案窗口。 <strong>劫持与污染</strong>：劫持分本地/递归/权威/中间人；污染需 <strong>IP 端口对应、TXID 与 Question 匹配、抢先到达</strong>。 <strong>Kaminsky</strong>：<strong>随机前缀</strong>绕缓存创造窗口，污染<strong>域级转介信息</strong>扩大影响；源端口+TXID 随机化把空间扩大到 2^32。 <strong>反射放大与重绑定</strong>：伪造源 IP 借开放递归反射并放大；重绑定让同一域名由公网变内网，<strong>利用浏览器同源策略</strong>。 <strong>防护</strong>：随机化/Cookie 防注入；DoT/DoH/DoQ 加密传输；<strong>DNSSEC 只签名保真、不加密</strong>，ZSK 签数据、KSK 签 ZSK、DS 连接父子信任。</p></blockquote>
+<blockquote><p>把上面各节的「记这里」串成这 8 行。正文不挖空，抄完再回来自测。</p></blockquote>
+<ol><li><strong>域名与区域</strong>：域名是树形节点，区域是实际管理的数据范围；父区用 <strong>NS</strong> 委派子域。</li><li><strong>RR 类型</strong>：A=IPv4，AAAA=IPv6，NS=权威，MX=邮件，CNAME=别名，SOA=区域起点。</li><li><strong>解析链路</strong>：主机→<strong>递归→根→TLD→权威</strong>→返回缓存；13 个根是逻辑身份，Anycast 对应大量物理节点。</li><li><strong>缓存</strong>：TTL 内直接用，过期重查；负缓存缓存 <strong>NXDOMAIN</strong>；缓存导致换 IP 后存在旧答案窗口。</li><li><strong>劫持与污染</strong>：劫持分本地/递归/权威/中间人；污染需 <strong>IP 端口对应、TXID 与 Question 匹配、抢先到达</strong>。</li><li><strong>Kaminsky</strong>：<strong>随机前缀</strong>绕缓存创造窗口，污染<strong>域级转介信息</strong>扩大影响；源端口+TXID 随机化把空间扩大到 2^32。</li><li><strong>反射放大与重绑定</strong>：伪造源 IP 借开放递归反射并放大；重绑定让同一域名由公网变内网，<strong>利用浏览器同源策略</strong>。</li><li><strong>防护</strong>：随机化/Cookie 防注入；DoT/DoH/DoQ 加密传输；<strong>DNSSEC 只签名保真、不加密</strong>，ZSK 签数据、KSK 签 ZSK、DS 连接父子信任。</li></ol>
 <h3>自测（会背就打钩）</h3>
 <ul><li>域与区域有什么区别，NS 记录起什么作用</li><li>完整说出递归、根、TLD、权威的协作过程</li><li>旁路注入需要匹配哪些字段，为什么源端口随机化重要</li><li>Kaminsky 的两个创新分别解决什么限制</li><li>DNS 重绑定为什么能绕过浏览器同源策略</li><li>DNSSEC 的四种记录和 KSK/ZSK/DS 信任链</li><li>反射放大的三个条件和两个实验的关键配置</li></ul>
       </div>

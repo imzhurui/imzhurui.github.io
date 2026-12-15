@@ -90,7 +90,7 @@
 <p>上一章的防火墙是<strong>门卫</strong>——站在边界，按规则决定“谁能过”。但门卫有两个天生的盲区：<strong>有人翻墙进来（旁路）</strong>，<strong>攻击者是内部人（内贼）</strong>。这两类它都看不见。</p>
 <p>于是需要第二道防线：<strong>入侵检测（IDS）</strong>，它是装在院子里的<strong>监控摄像头</strong>——不负责拦，只负责<strong>看见并报警</strong>。</p>
 <p>本章的骨架就三句话：</p>
-<ul><li><strong>为什么需要</strong>：防火墙的局限（旁路 + 内部攻击）→ 引出 IDS。</li><li><strong>在哪里看</strong>：<strong>HIDS 看主机</strong>（日志、文件、进程），<strong>NIDS 看网络</strong>（抓包）。两者优缺点正好互补。</li><li><strong>怎么判断</strong>：<strong>误用检测</strong>（认特征，准但抓不到新攻击）vs <strong>异常检测</strong>（看偏离，能抓新但误报多）。</li></ul>
+<ol><li><strong>为什么需要</strong>：防火墙的局限（旁路 + 内部攻击）→ 引出 IDS。</li><li><strong>在哪里看</strong>：<strong>HIDS 看主机</strong>（日志、文件、进程），<strong>NIDS 看网络</strong>（抓包）。两者优缺点正好互补。</li><li><strong>怎么判断</strong>：<strong>误用检测</strong>（认特征，准但抓不到新攻击）vs <strong>异常检测</strong>（看偏离，能抓新但误报多）。</li></ol>
 <p>最后落到一个真实系统 <strong>Snort</strong>：它的四层架构和规则语法，是本章唯一需要“看懂代码”的部分。</p>
 <p>先记住 P2DR 里的位置：防火墙 = <strong>Protection</strong>，IDS = <strong>Detection</strong>，两者不是替代关系，是<strong>接力关系</strong>。</p>
 <blockquote><p>✍️ P2DR 分工：防火墙=<strong>Protection 防护</strong>（管能不能过），IDS=<strong>Detection 检测</strong>（管进来的好坏）。<strong>接力关系，不是替代</strong>。</p></blockquote>
@@ -111,7 +111,7 @@
 <blockquote><p>✍️ 为什么还要 IDS：防火墙只管<strong>“从门进来的”</strong>；<strong>旁路</strong>（包不走防火墙）和<strong>内部攻击</strong>（内贼）它都看不见，正是 IDS 存在的理由。</p></blockquote>
 <p><strong>第一层：防火墙做了什么。</strong> 防火墙是两个安全域之间通信流的<strong>唯一通道</strong>，根据访问控制规则（源、目的、协议、允许/拒绝）决定进出网络的行为。它做得很好——<strong>前提是流量真的从它身上过</strong>。</p>
 <p><strong>第二层：它做不到什么。</strong> 两个致命盲区，正是 IDS 存在的理由：</p>
-<ul><li><strong>旁路</strong>：攻击包根本没经过防火墙，防火墙无能为力。</li><li><strong>内部攻击</strong>：攻击者本来就在内网，防火墙管不到“自己人”。</li></ul>
+<ol><li><strong>旁路</strong>：攻击包根本没经过防火墙，防火墙无能为力。</li><li><strong>内部攻击</strong>：攻击者本来就在内网，防火墙管不到“自己人”。</li></ol>
 <p>一句话总结：<strong>防火墙防的是“外面的坏人从门进来”，IDS 防的是“坏人已经进来了，或者根本没走门”。</strong></p>
 <div class="mermaid">
 flowchart LR
@@ -145,9 +145,9 @@ B --&gt; C[Phase3 攻击控制&lt;br&gt;DoS/后门/控制]
 <p>关键在于它的<strong>视野</strong>：它站在<strong>主机内部</strong>看事情，看的是“这台机器上发生了什么”，而不是“网络上流过了什么”。所以它能看见<strong>加密之后的明文操作</strong>、能看见<strong>文件被改</strong>、能看见<strong>进程干了什么</strong>。</p>
 <h3>七、HIDS 的优缺点</h3>
 <p><strong>优势</strong>（四条，都是考点）：</p>
-<ul><li>可以检测到<strong>网络型 IDS 无法察觉的攻击</strong>——因为它看的是主机内部行为，不受网络层限制。</li><li>信息源是在<strong>数据加密之前</strong>（或目的主机<strong>解密之后</strong>）生成的——所以<strong>加密流量对它无效</strong>，这是它相对 NIDS 的最大优势。</li><li><strong>不受交换网络的影响</strong>——交换机怎么转发与它无关，它在主机内部。</li><li>运行在操作系统的<strong>审计迹线</strong>上时，可以帮助检测<strong>特洛伊木马</strong>或其他<strong>涉及软件完整性破坏</strong>的攻击。</li></ul>
+<ol><li>可以检测到<strong>网络型 IDS 无法察觉的攻击</strong>——因为它看的是主机内部行为，不受网络层限制。</li><li>信息源是在<strong>数据加密之前</strong>（或目的主机<strong>解密之后</strong>）生成的——所以<strong>加密流量对它无效</strong>，这是它相对 NIDS 的最大优势。</li><li><strong>不受交换网络的影响</strong>——交换机怎么转发与它无关，它在主机内部。</li><li>运行在操作系统的<strong>审计迹线</strong>上时，可以帮助检测<strong>特洛伊木马</strong>或其他<strong>涉及软件完整性破坏</strong>的攻击。</li></ol>
 <p><strong>缺点</strong>（三条）：</p>
-<ul><li><strong>必须为每个受监控的主机配置和管理</strong>信息——主机越多，部署和维护成本越高。</li><li><strong>IDS 可能会在攻击中被攻击和禁用</strong>——它和攻击目标在同一台机器上，被拿下就一起完蛋。</li><li>会对被监控的系统造成<strong>性能损耗</strong>——监控要占 CPU 和内存。</li></ul>
+<ol><li><strong>必须为每个受监控的主机配置和管理</strong>信息——主机越多，部署和维护成本越高。</li><li><strong>IDS 可能会在攻击中被攻击和禁用</strong>——它和攻击目标在同一台机器上，被拿下就一起完蛋。</li><li>会对被监控的系统造成<strong>性能损耗</strong>——监控要占 CPU 和内存。</li></ol>
 <p>一句话记 HIDS：<strong>看得深、不怕加密、不怕交换，但部署重、自身险、有开销。</strong></p>
 <blockquote><p>✍️ HIDS 缺点=<strong>每台都要配管、可能被攻击禁用、有性能损耗</strong>。记：<strong>看得深、不怕加密、不怕交换，但部署重、自身险、有开销</strong>。</p></blockquote>
 <h3>八、NIDS：基于网络的入侵检测</h3>
@@ -156,10 +156,10 @@ B --&gt; C[Phase3 攻击控制&lt;br&gt;DoS/后门/控制]
 <blockquote><p>✍️ NIDS=<strong>关键节点被动抓包</strong>，用特征+异常分析流量。优势=<strong>被动隐蔽、可扩展（看流量不看主机数）、OS 独立、抗 DoS</strong>。</p></blockquote>
 <h3>九、NIDS 的优缺点</h3>
 <p><strong>优势</strong>（四条）：</p>
-<ul><li>使用<strong>被动接口</strong>捕获网络数据包进行分析——不发送流量，<strong>隐蔽</strong>。</li><li>具有<strong>良好的可扩展性</strong>——网络上实际的工作站、服务器或用户数量<strong>并不关键</strong>，<strong>关键是流量的多少</strong>。加机器不等于加负载，加流量才加负载。</li><li>大多数 NIDS 是<strong>操作系统独立</strong>的——不依赖被监控主机的 OS，部署灵活。</li><li>提供<strong>更好的抵御 DoS 攻击的安全性</strong>——因为它通常是独立设备，被打挂不影响业务主机。</li></ul>
+<ol><li>使用<strong>被动接口</strong>捕获网络数据包进行分析——不发送流量，<strong>隐蔽</strong>。</li><li>具有<strong>良好的可扩展性</strong>——网络上实际的工作站、服务器或用户数量<strong>并不关键</strong>，<strong>关键是流量的多少</strong>。加机器不等于加负载，加流量才加负载。</li><li>大多数 NIDS 是<strong>操作系统独立</strong>的——不依赖被监控主机的 OS，部署灵活。</li><li>提供<strong>更好的抵御 DoS 攻击的安全性</strong>——因为它通常是独立设备，被打挂不影响业务主机。</li></ol>
 <p><strong>缺点</strong>（三条，正好和 HIDS 互补）：</p>
 <blockquote><p>✍️ NIDS 缺点=<strong>加密看不见、交换网络难、高速网跟不上</strong>。对比：<strong>HIDS 深而窄怕被端，NIDS 广而浅怕加密</strong>。</p></blockquote>
-<ul><li><strong>流量加密后无法扫描协议或内容</strong>——这是它最大的软肋（HIDS 正好不怕加密）。</li><li>在<strong>现代交换网络</strong>上检测变得更困难——交换机定向转发，看不到别人的流量（需要端口镜像/TAP）。</li><li>当前的监控方法<strong>无法有效处理高速网络</strong>——带宽越高越容易丢包漏检。</li></ul>
+<ol><li><strong>流量加密后无法扫描协议或内容</strong>——这是它最大的软肋（HIDS 正好不怕加密）。</li><li>在<strong>现代交换网络</strong>上检测变得更困难——交换机定向转发，看不到别人的流量（需要端口镜像/TAP）。</li><li>当前的监控方法<strong>无法有效处理高速网络</strong>——带宽越高越容易丢包漏检。</li></ol>
 <p><strong>HIDS vs NIDS 对比表</strong>（建议直接抄）：</p>
 <div class="table-wrap"><table><thead><tr><th></th><th>HIDS</th><th>NIDS</th></tr></thead><tbody><tr><td>看什么</td><td>主机日志、文件、进程、用户操作</td><td>网络数据包</td></tr><tr><td>加密流量</td><td><strong>不怕</strong>（加密前/解密后）</td><td><strong>看不见</strong></td></tr><tr><td>交换网络</td><td><strong>不受影响</strong></td><td><strong>困难</strong></td></tr><tr><td>部署成本</td><td>每台主机都要装，<strong>重</strong></td><td>关键节点部署，<strong>可扩展</strong></td></tr><tr><td>自身安全</td><td>易被攻击禁用</td><td>独立设备，较安全</td></tr><tr><td>高速网络</td><td>不受带宽影响</td><td><strong>跟不上</strong></td></tr><tr><td>强项</td><td>特洛伊木马、完整性破坏</td><td>DoS、大范围流量</td></tr></tbody></table></div>
 <p>一句话：<strong>HIDS 深而窄，NIDS 广而浅；一个怕被端，一个怕加密。</strong></p>
@@ -187,7 +187,7 @@ shell</code></pre>
 <p><strong>检测方案二：缩小检查范围（Reduce its checking range）</strong>——只在 <strong>25 端口</strong>的流量里找 <code>WIZ</code>、<code>DEBUG</code>。 这就对了：<strong>用协议/端口先过滤，再做内容匹配</strong>。</p>
 <p>这条链说明误用检测的两个工程要点：</p>
 <blockquote><p>✍️ 检测两要点=<strong>匹配什么（特征串如 WIZ/DEBUG）+ 在哪匹配（限定端口 25，不是全网）</strong>。全包检查性能差，<strong>先按端口过滤再匹配内容</strong>才对。</p></blockquote>
-<ul><li><strong>匹配什么</strong>：攻击的特征串（<code>WIZ</code>、<code>DEBUG</code>）。</li><li><strong>在哪匹配</strong>：不是全网，而是<strong>该服务对应的端口</strong>——这就是 Snort 规则里 <code>-&gt; 2.2.2.2 25</code> 这种写法的由来。</li></ul>
+<ol><li><strong>匹配什么</strong>：攻击的特征串（<code>WIZ</code>、<code>DEBUG</code>）。</li><li><strong>在哪匹配</strong>：不是全网，而是<strong>该服务对应的端口</strong>——这就是 Snort 规则里 <code>-&gt; 2.2.2.2 25</code> 这种写法的由来。</li></ol>
 <p><strong>性能与准确性的平衡，是 IDS 工程化的核心矛盾。</strong></p>
 <h3>十三、异常检测（基于行为）</h3>
 <p><strong>基于异常的入侵检测</strong>：根据<strong>系统行为或资源使用状态的正常程度</strong>判断，当检测行为与正常行为<strong>偏离较大</strong>时告警。通用性较强。</p>
@@ -203,7 +203,7 @@ shell</code></pre>
 <p>Snort 是开源的网络入侵检测系统，是理解 IDS 工程实现的范本。</p>
 <blockquote><p>✍️ Snort 四层=<strong>数据包解码器 → 预处理器 → 检测引擎 → 日志/报警</strong>。特点=<strong>跨平台、功能完备、便于扩展</strong>。</p></blockquote>
 <p><strong>四大组成</strong>（按数据流顺序记）：</p>
-<ul><li><strong>数据包解码器（Packet Decoder）</strong></li><li><strong>预处理器（Preprocessor）</strong></li><li><strong>检测引擎（Detection Engine）</strong></li><li><strong>日志和报警子系统（Logging &amp; Alerting）</strong></li></ul>
+<ol><li><strong>数据包解码器（Packet Decoder）</strong></li><li><strong>预处理器（Preprocessor）</strong></li><li><strong>检测引擎（Detection Engine）</strong></li><li><strong>日志和报警子系统（Logging &amp; Alerting）</strong></li></ol>
 <p><strong>功能特点</strong>：<strong>跨平台、功能完备、便于扩展</strong>。</p>
 <p>数据流是这样的：</p>
 <div class="mermaid">
@@ -307,7 +307,8 @@ alert tcp $EXTERNAL_NET any -&gt; $SMTP_SERVERS $HTTP_PORTS</code></pre>
 <p>落到实现，就是 <strong>Snort</strong>：<strong>解码器 → 预处理器 → 检测引擎 → 输出</strong>，规则 = <strong>规则头（动作/协议/IP/端口/方向）+ 选项（元数据/载荷/字段）</strong>。</p>
 <p>最后记一句把全章串起来的话：</p>
 <blockquote><p><strong>防火墙决定“谁能进”，IDS 回答“进来的都是不是好人”。前者靠规则，后者靠观察；前者防患于未然，后者亡羊补牢——两者缺一，边界都不完整。</strong></p></blockquote>
-<blockquote><p><strong>小结</strong>：✍️ 抄下来 · 考前背这一页 把各节的「记这里」串成这 8 行。正文不挖空，抄完再回来打勾自测。 <strong>为什么需要</strong>：防火墙只管“从门进来的”，<strong>旁路 + 内部攻击</strong>是两大盲区。P2DR 里防火墙=<strong>防护</strong>、IDS=<strong>检测</strong>，接力不替代。 <strong>定义</strong>：入侵=<strong>未授权获取/试图获取，破坏 CIA</strong>；常见钓鱼/木马/勒索/DDoS/APT。入侵检测是<strong>过程</strong>，IDS 是<strong>系统</strong>。 <strong>发展史</strong>：<strong>1980 报告 → 1986 Discovery（首个 HIDS 原型）→ 1987 Denning 模型 → 1988 SRI 专家系统</strong>。 <strong>HIDS</strong>：看主机日志/文件/进程；<strong>不怕加密、不受交换影响、能查木马</strong>；缺点<strong>每台配管、易被禁用、有开销</strong>。 <strong>NIDS</strong>：关键节点被动抓包；<strong>可扩展、OS 独立、抗 DoS</strong>；缺点<strong>怕加密、怕交换、怕高速</strong>。<strong>HIDS 深而窄，NIDS 广而浅</strong>。 <strong>误用 vs 异常</strong>：误用=<strong>签名匹配，准但抓不到未知</strong>；异常=<strong>看偏离，能抓未知但误报高</strong>。误用要更新库，异常要调基线。 <strong>Snort 架构</strong>：<strong>解码器 → 预处理器 → 检测引擎 → 输出</strong>；解码器按 OSI 逐层，预处理器防绕过（Stream4/ARPSpoof）。 <strong>Snort 规则</strong>：头=<strong>动作/协议/IP/端口/方向</strong>；选项=<strong>msg/sid/rev + content/nocase/depth/offset + flags/ttl/dsize</strong>。读法：先头后选项，限定端口再匹配内容。</p></blockquote>
+<blockquote><p>把各节的「记这里」串成这 8 行。正文不挖空，抄完再回来打勾自测。</p></blockquote>
+<ol><li><strong>为什么需要</strong>：防火墙只管“从门进来的”，<strong>旁路 + 内部攻击</strong>是两大盲区。P2DR 里防火墙=<strong>防护</strong>、IDS=<strong>检测</strong>，接力不替代。</li><li><strong>定义</strong>：入侵=<strong>未授权获取/试图获取，破坏 CIA</strong>；常见钓鱼/木马/勒索/DDoS/APT。入侵检测是<strong>过程</strong>，IDS 是<strong>系统</strong>。</li><li><strong>发展史</strong>：<strong>1980 报告 → 1986 Discovery（首个 HIDS 原型）→ 1987 Denning 模型 → 1988 SRI 专家系统</strong>。</li><li><strong>HIDS</strong>：看主机日志/文件/进程；<strong>不怕加密、不受交换影响、能查木马</strong>；缺点<strong>每台配管、易被禁用、有开销</strong>。</li><li><strong>NIDS</strong>：关键节点被动抓包；<strong>可扩展、OS 独立、抗 DoS</strong>；缺点<strong>怕加密、怕交换、怕高速</strong>。<strong>HIDS 深而窄，NIDS 广而浅</strong>。</li><li><strong>误用 vs 异常</strong>：误用=<strong>签名匹配，准但抓不到未知</strong>；异常=<strong>看偏离，能抓未知但误报高</strong>。误用要更新库，异常要调基线。</li><li><strong>Snort 架构</strong>：<strong>解码器 → 预处理器 → 检测引擎 → 输出</strong>；解码器按 OSI 逐层，预处理器防绕过（Stream4/ARPSpoof）。</li><li><strong>Snort 规则</strong>：头=<strong>动作/协议/IP/端口/方向</strong>；选项=<strong>msg/sid/rev + content/nocase/depth/offset + flags/ttl/dsize</strong>。读法：先头后选项，限定端口再匹配内容。</li></ol>
 <h3>自测（会背就打钩）</h3>
 <ul><li>为什么有防火墙还要 IDS（两大盲区）</li><li>入侵检测与 IDS 的定义区别、发展史四个人物/系统</li><li>HIDS 与 NIDS 的信息来源、优缺点对比</li><li>黑客入侵三阶段各自的动作</li><li>误用检测与异常检测的原理、优缺点</li><li>Snort 四大组成与数据流</li><li>Snort 规则头语法、常用选项（content/depth/offset/flags）</li></ul>
       </div>
