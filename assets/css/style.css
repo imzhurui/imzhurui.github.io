@@ -965,8 +965,8 @@ a {
 .prose .mermaid {
   margin: 1.9rem 0;
   padding: 1.1rem 1rem;
-  background: var(--paper-2);
-  border: 1px solid var(--rule);
+  background: #f7fbff;
+  border: 1px solid #d4e0ee;
   border-radius: 6px;
   overflow-x: auto;
   text-align: center;
@@ -978,8 +978,73 @@ a {
   text-align: left;
   font-size: 12px;
   line-height: 1.7;
-  color: var(--muted);
+  color: #5b6b7a;
 }
+.prose .mermaid.zoomable { cursor: zoom-in; position: relative; }
+.prose .mermaid.zoomable::after {
+  content: "点击放大";
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #7c8b9b;
+  pointer-events: none;
+}
+
+/* 图放大后的浮层 */
+.diagram-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 12, 20, 0.82);
+  padding: 2vh 2vw;
+}
+.diagram-lightbox.open { display: flex; }
+.lightbox-inner {
+  position: relative;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 1.3rem 1.4rem 0.8rem;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+  max-width: 96vw;
+  max-height: 95vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.lightbox-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  max-width: 92vw;
+  max-height: 84vh;
+}
+.lightbox-svg { display: block; max-width: none; background: #ffffff; }
+.lightbox-close {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  color: #33404f;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.lightbox-tip {
+  margin: 0.5rem 0 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #8a94a0;
+}
+body.lb-lock { overflow: hidden; }
 
 .post.has-cover { grid-template-columns: 6.2rem minmax(0, 1fr) 56px; }
 .post-thumb {

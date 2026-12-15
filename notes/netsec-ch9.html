@@ -11,7 +11,7 @@
 <meta property="og:description" content="防火墙的盲区，HIDS 与 NIDS，误用检测与异常检测，Snort 四层架构与规则语法。">
 <link rel="canonical" href="https://imzhurui.github.io/notes/netsec-ch9.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/css/style.css?v=08ec5390">
+<link rel="stylesheet" href="../assets/css/style.css?v=661e4a6b">
 <script>
   (function () {
     try {
@@ -316,43 +316,113 @@ alert tcp $EXTERNAL_NET any -&gt; $SMTP_SERVERS $HTTP_PORTS</code></pre>
 <script>
 (function () {
   if (!window.mermaid) return;
-  var cs = getComputedStyle(document.documentElement);
-  var v = function (n, d) { var x = cs.getPropertyValue(n).trim(); return x || d; };
+  function openLightbox(svg) {
+    var lb = document.getElementById('diagram-lightbox');
+    if (!lb) {
+      lb = document.createElement('div');
+      lb.id = 'diagram-lightbox';
+      lb.className = 'diagram-lightbox';
+      lb.setAttribute('role', 'dialog');
+      lb.setAttribute('aria-modal', 'true');
+      lb.setAttribute('aria-label', '图表放大');
+      lb.innerHTML = '<div class="lightbox-inner"><button class="lightbox-close" type="button" aria-label="关闭">×</button><div class="lightbox-stage"></div><p class="lightbox-tip">点击空白处或按 Esc 关闭</p></div>';
+      document.body.appendChild(lb);
+      lb.addEventListener('click', function (e) {
+        if (e.target === lb || e.target.closest('.lightbox-close') ||
+            e.target.classList.contains('lightbox-stage') ||
+            e.target.classList.contains('lightbox-inner')) {
+          lb.classList.remove('open');
+          document.body.classList.remove('lb-lock');
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          lb.classList.remove('open');
+          document.body.classList.remove('lb-lock');
+        }
+      });
+    }
+    var stage = lb.querySelector('.lightbox-stage');
+    stage.innerHTML = '';
+    var clone = svg.cloneNode(true);
+    var vb = (clone.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+    var w = vb[2] || 0, h = vb[3] || 0;
+    if (w && h) {
+      var s = Math.min((window.innerWidth * 0.92) / w, (window.innerHeight * 0.82) / h);
+      clone.style.width = Math.round(w * s) + 'px';
+      clone.style.height = Math.round(h * s) + 'px';
+      clone.style.maxWidth = 'none';
+    }
+    clone.removeAttribute('width');
+    clone.removeAttribute('height');
+    clone.classList.add('lightbox-svg');
+    stage.appendChild(clone);
+    lb.classList.add('open');
+    document.body.classList.add('lb-lock');
+  }
+  function bindZoom() {
+    var boxes = document.querySelectorAll('.mermaid');
+    for (var i = 0; i < boxes.length; i++) {
+      (function (box) {
+        var svg = box.querySelector('svg');
+        if (!svg || box.getAttribute('data-zoom')) return;
+        box.setAttribute('data-zoom', '1');
+        box.classList.add('zoomable');
+        box.setAttribute('role', 'button');
+        box.setAttribute('tabindex', '0');
+        box.setAttribute('aria-label', '点击放大图表');
+        box.addEventListener('click', function () { openLightbox(svg); });
+        box.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(svg); }
+        });
+      })(boxes[i]);
+    }
+  }
   window.mermaid.initialize({
     startOnLoad: false,
     securityLevel: 'loose',
     theme: 'base',
-    fontFamily: v('--font', 'sans-serif'),
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
     themeVariables: {
-      primaryColor: v('--paper-2', '#f5f5f3'),
-      primaryTextColor: v('--ink', '#17181a'),
-      primaryBorderColor: v('--accent', '#6a5a9e'),
-      mainBkg: v('--paper-2', '#f5f5f3'),
-      nodeBorder: v('--accent', '#6a5a9e'),
-      textColor: v('--ink', '#17181a'),
-      titleColor: v('--ink', '#17181a'),
-      lineColor: v('--muted', '#71767f'),
-      secondaryColor: v('--paper-2', '#f5f5f3'),
-      tertiaryColor: v('--paper-2', '#f5f5f3'),
-      clusterBkg: v('--paper-2', '#f5f5f3'),
-      clusterBorder: v('--rule', '#e7e7e3'),
-      edgeLabelBackground: v('--paper', '#fbfbfa'),
-      noteBkgColor: v('--paper-2', '#f5f5f3'),
-      noteTextColor: v('--ink', '#17181a'),
-      noteBorderColor: v('--rule', '#e7e7e3'),
-      actorBkg: v('--paper-2', '#f5f5f3'),
-      actorBorder: v('--accent', '#6a5a9e'),
-      actorTextColor: v('--ink', '#17181a'),
-      signalColor: v('--muted', '#71767f'),
-      signalTextColor: v('--ink', '#17181a'),
-      labelBoxBkgColor: v('--paper-2', '#f5f5f3'),
-      labelBoxBorderColor: v('--rule', '#e7e7e3'),
-      labelTextColor: v('--ink', '#17181a'),
-      loopTextColor: v('--ink', '#17181a'),
-      altBackground: v('--paper', '#fbfbfa')
+      primaryColor: '#ffffff',
+      primaryTextColor: '#17181a',
+      primaryBorderColor: '#4a7fa8',
+      mainBkg: '#ffffff',
+      nodeBorder: '#4a7fa8',
+      textColor: '#17181a',
+      titleColor: '#17181a',
+      lineColor: '#5f6b7a',
+      secondaryColor: '#eaf1f9',
+      tertiaryColor: '#f6f9fd',
+      clusterBkg: '#eef4fb',
+      clusterBorder: '#c3d4e8',
+      edgeLabelBackground: '#ffffff',
+      noteBkgColor: '#eef4fb',
+      noteTextColor: '#17181a',
+      noteBorderColor: '#c3d4e8',
+      actorBkg: '#ffffff',
+      actorBorder: '#4a7fa8',
+      actorTextColor: '#17181a',
+      signalColor: '#5f6b7a',
+      signalTextColor: '#17181a',
+      labelBoxBkgColor: '#eef4fb',
+      labelBoxBorderColor: '#c3d4e8',
+      labelTextColor: '#17181a',
+      loopTextColor: '#17181a',
+      altBackground: '#f6f9fd'
     }
   });
-  window.mermaid.run({ querySelector: '.mermaid' });
+  var p = window.mermaid.run({ querySelector: '.mermaid' });
+  function afterRender() {
+    bindZoom();
+    var m = /^#diagram-(\d+)$/.exec(location.hash);
+    if (m) {
+      var boxes = document.querySelectorAll('.mermaid');
+      var box = boxes[parseInt(m[1], 10) - 1];
+      if (box) { var s = box.querySelector('svg'); if (s) openLightbox(s); }
+    }
+  }
+  if (p && p.then) { p.then(afterRender); } else { setTimeout(afterRender, 400); }
 })();
 </script>
       <a class="back" href="netsec.html">← 返回目录</a>
@@ -363,10 +433,10 @@ alert tcp $EXTERNAL_NET any -&gt; $SMTP_SERVERS $HTTP_PORTS</code></pre>
     </footer>
   </main>
 </div>
-<script src="../assets/js/main.js?v=08ec5390"></script>
-<script src="../assets/js/weather.js?v=08ec5390"></script>
-<script src="../assets/js/daynight.js?v=08ec5390"></script>
-<script src="../assets/js/leaves.js?v=08ec5390"></script>
+<script src="../assets/js/main.js?v=661e4a6b"></script>
+<script src="../assets/js/weather.js?v=661e4a6b"></script>
+<script src="../assets/js/daynight.js?v=661e4a6b"></script>
+<script src="../assets/js/leaves.js?v=661e4a6b"></script>
 <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>
