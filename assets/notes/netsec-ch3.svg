@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="局域网拓扑示意" class="hero-art" role="img" viewBox="0 0 300 300">
+      <defs><linearGradient id="lg3" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#4338ca"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs>
+      <g fill="none" opacity=".55" stroke="url(#lg3)" stroke-width="2">
+        <path d="M150 46 L70 120 L150 200 L230 120 Z"/>
+        <path d="M150 46 L150 200 M70 120 L230 120"/>
+        <path d="M70 120 L30 200 M230 120 L270 200 M150 200 L150 258"/>
+      </g>
+      <g fill="url(#lg3)">
+        <circle cx="150" cy="46" r="12"/><circle cx="70" cy="120" r="10"/>
+        <circle cx="230" cy="120" r="10"/><circle cx="150" cy="200" r="13"/>
+        <circle cx="30" cy="200" r="7"/><circle cx="270" cy="200" r="7"/><circle cx="150" cy="258" r="7"/>
+      </g>
+      <circle cx="150" cy="200" fill="none" opacity=".6" r="22" stroke="#0891b2" stroke-width="1.5"/>
+    </svg>

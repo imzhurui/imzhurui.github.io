@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="域名树与解析链路示意" class="hero-art" role="img" viewBox="0 0 300 300">
+      <defs><linearGradient id="lg5" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="300"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs>
+
+<g fill="none" stroke="url(#lg5)" stroke-width="2" opacity=".55">
+  <path d="M150 52 L94 112 M150 52 L206 112"/>
+  <path d="M94 112 L64 172 M94 112 L124 172 M206 112 L176 172 M206 112 L236 172"/>
+  <path d="M124 172 L124 232 M236 172 L236 232"/>
+  <path d="M40 232 L40 60 L138 50" stroke-dasharray="5 6"/>
+</g>
+<g fill="url(#lg5)">
+  <circle cx="150" cy="48" r="11"/>
+  <circle cx="94" cy="116" r="8"/><circle cx="206" cy="116" r="8"/>
+  <circle cx="64" cy="176" r="6"/><circle cx="124" cy="176" r="6"/><circle cx="176" cy="176" r="6"/><circle cx="236" cy="176" r="6"/>
+  <circle cx="124" cy="236" r="6"/><circle cx="236" cy="236" r="6"/>
+  <circle cx="40" cy="236" r="8"/>
+</g>
+<circle cx="150" cy="48" fill="none" r="19" stroke="url(#lg5)" stroke-width="2" opacity=".6"/>
+</svg>

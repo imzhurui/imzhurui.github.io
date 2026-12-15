@@ -11,7 +11,7 @@
 <meta property="og:description" content="Bug、漏洞、利用三者的辨析，漏洞分类与威胁模型，落通报文头、协议、认证、网络流四类攻击面。">
 <link rel="canonical" href="https://imzhurui.github.io/notes/netsec-ch2.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/css/style.css?v=4ffb4092">
+<link rel="stylesheet" href="../assets/css/style.css?v=aef7e41c">
 <script>
   (function () {
     try {
@@ -76,10 +76,13 @@
   </aside>
   <main class="main" id="main">
     <article>
-      <header class="article-header">
-        <p class="meta">2026 年 12 月 15 日 · 完成</p>
-        <h1>网络安全 第 2 章 · 漏洞精讲</h1>
-        <p class="article-tags">网络安全</p>
+      <header class="article-header has-cover">
+        <div class="article-head-main">
+          <p class="meta">2026 年 12 月 15 日 · 完成</p>
+          <h1>网络安全 第 2 章 · 漏洞精讲</h1>
+          <p class="article-tags">网络安全</p>
+        </div>
+        <figure class="note-cover"><img src="../assets/notes/netsec-ch2.svg" alt="" loading="lazy" decoding="async"></figure>
       </header>
       <div class="prose">
 <p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
@@ -91,6 +94,12 @@
 <p><strong>漏洞（Vulnerabilities）</strong>：系统<strong>需求、设计、实现或运行</strong>中的缺陷或弱点，可能被意外触发或故意利用，并导致安全威胁或违反系统安全政策。—— NIST 定义。</p>
 <p><strong>利用（Exploit）</strong>：一段软件、一组数据或一系列命令，利用漏洞或缺陷，引发计算机软件、硬件或电子设备上的<strong>非预期行为</strong>。</p>
 <div class="table-wrap"><table><thead><tr><th>概念</th><th>本质</th><th>关键词</th><th>类比</th></tr></thead><tbody><tr><td>Bug 缺陷</td><td>程序错误/弱点</td><td>异常、崩溃、结果错误</td><td>门的锁芯有瑕疵</td></tr><tr><td>Vulnerability 漏洞</td><td>可被利用的安全弱点</td><td>需求/设计/实现/运行</td><td>这瑕疵能让门被撬开</td></tr><tr><td>Exploit 利用</td><td>触发漏洞的工具/数据/命令</td><td>非预期行为</td><td>撬锁的那根钩子</td></tr></tbody></table></div>
+<div class="mermaid">
+flowchart LR
+    BUG[&quot;Bug 缺陷&lt;br/&gt;程序错误/弱点&quot;] --&gt;|&quot;具有安全影响&quot;| VUL[&quot;Vulnerability 漏洞&lt;br/&gt;可被触发/利用的弱点&quot;]
+    VUL --&gt;|&quot;被编写成工具/数据/命令&quot;| EXP[&quot;Exploit 利用&lt;br/&gt;触发非预期行为&quot;]
+    EXP --&gt;|&quot;实际发起&quot;| ATK[&quot;Attack 攻击&lt;br/&gt;造成安全威胁&quot;]
+</div>
 <blockquote><p>一句话串起来：<strong>Bug 是缺陷，漏洞是"有安全后果的缺陷"，利用是"把漏洞变成攻击的工具"。</strong> 不是所有 Bug 都是漏洞，只有那些能威胁安全的才是。</p></blockquote>
 <blockquote><p>✍️ Bug=程序错误；漏洞=有安全影响的缺陷；利用=把漏洞变成攻击的工具。链：<strong>Bug→漏洞→利用→攻击</strong>；不是所有 Bug 都是漏洞。</p></blockquote>
 <h2>二、漏洞的"行情"与一个真实案例</h2>
@@ -116,11 +125,31 @@
 <p><strong>3. 缺省 / 硬编码漏洞</strong></p>
 <ul><li>目的：调试便利，或有意留下的后门。</li></ul>
 <p><strong>4. 按漏洞引入阶段分：设计 / 实现 / 配置漏洞</strong></p>
+<div class="mermaid">
+flowchart TB
+    subgraph SRC[&quot;漏洞从哪里来&quot;]
+        D[&quot;设计漏洞&lt;br/&gt;架构/需求阶段埋下&quot;]
+        I[&quot;实现漏洞&lt;br/&gt;编码阶段产生&quot;]
+        C[&quot;配置漏洞&lt;br/&gt;部署/运行阶段配置不当&quot;]
+    end
+    D --&gt; R[&quot;安全弱点暴露&quot;]
+    I --&gt; R
+    C --&gt; R
+</div>
 <blockquote><p>记忆线索：<strong>设计</strong>是"想错了"，<strong>实现</strong>是"写错了"，<strong>配置</strong>是"设错了"。修复手段完全不同：设计要改架构、实现要改代码、配置要改设置。</p></blockquote>
 <blockquote><p>✍️ 四类必记：<strong>内存</strong>（边界检查/溢出）、<strong>数据扩展</strong>（解压撑爆）、<strong>缺省/硬编码</strong>（调试后门）、<strong>三阶段</strong>（设计想错 / 实现写错 / 配置设错）。</p></blockquote>
 <h2>四、分层模型与威胁模型</h2>
 <h3>数据"不检查"是攻击的入口</h3>
 <p>网络分层有个关键特性：<strong>每一层从下层接收数据并传递给上层，而不对数据进行检查</strong>。因此攻击者可以在<strong>有效负载（Payload）</strong>中插入信息，把数据送到特定层去解析。</p>
+<div class="mermaid">
+flowchart TB
+    U[&quot;User 用户数据&quot;] --&gt; A[&quot;Application 应用层&lt;br/&gt;Payload + 应用协议头&quot;]
+    A --&gt; T[&quot;TCP 传输层&lt;br/&gt;再包一层头&quot;]
+    T --&gt; IP[&quot;IP 网络层&lt;br/&gt;再包一层头&quot;]
+    IP --&gt; P[&quot;Physical Network 物理层&lt;br/&gt;再包一层头&quot;]
+    P --&gt; NET[&quot;Internet 传输&quot;]
+    ATK[&quot;Attacker Generated Packet&lt;br/&gt;攻击者构造的包&quot;] -.-&gt;|&quot;把恶意 payload 塞进某一层&quot;| T
+</div>
 <blockquote><p>这解释了为什么"报文头"和"payload"都是攻击面：下层只会照单全收地向上递，不会替上层做安全检查。</p></blockquote>
 <blockquote><p>✍️ 每层<strong>不检查数据</strong>，攻击者可把 payload 塞进任意层，下层照单全收向上递。</p></blockquote>
 <h3>威胁模型：攻击者站在哪里？</h3>
@@ -137,23 +166,67 @@
 <ul><li><strong>源地址和目的地址操控</strong>：把源、目的地址设为相同地址，可能使设备混淆；</li><li>在报文头中设置<strong>不应设置的比特</strong>；</li><li>在报文头中设置<strong>超出或低于标准规定范围</strong>的值。</li></ul>
 <p><strong>经典案例：Ping of Death（死亡之 Ping）</strong></p>
 <p>IP 分片重组缓冲区上限 65535 字节。攻击者发送一个分片，其 <code>offset = 65528</code>（最大值）、<code>length = 100</code>，重组后总长度超出上限，导致目标系统处理异常。</p>
+<div class="mermaid">
+flowchart LR
+    A[&quot;攻击者发送畸形分片&lt;br/&gt;offset=65528, length=100&quot;] --&gt; B[&quot;目标重组缓冲区&lt;br/&gt;上限 65535 字节&quot;]
+    B --&gt; C[&quot;重组后超出上限&lt;br/&gt;系统崩溃/异常&quot;]
+</div>
 <blockquote><p>✍️ Ping of Death：<code>offset=65528</code> + <code>length=100</code>，重组超过 65535 字节。</p></blockquote>
 <h3>5.2 面向协议</h3>
 <p>核心思路：<strong>可以关闭协议本身</strong>——</p>
 <ul><li>发送数据包通知设备停止通信；</li><li>对无连接协议，可<strong>充当服务器</strong>告诉客户端"服务器已关闭"。</li></ul>
 <p><strong>经典案例：SYN 洪泛攻击（SYN Flood）</strong></p>
 <p>先看正常的 TCP 三次握手：</p>
+<div class="mermaid">
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    C-&gt;&gt;S: Request to open connection (SYN)
+    Note over S: Allocate Buffers 分配缓冲区
+    S-&gt;&gt;C: Acknowledge Connection Request (SYN-ACK)
+    Note over S: Wait for Client Acknowledgement
+    C-&gt;&gt;S: Acknowledge Server Acknowledgement (ACK)
+    Note over C,S: Connection is open
+</div>
 <p>攻击者利用的就是中间那步：<strong>服务器在收到 SYN 后就要分配缓冲区并等待 ACK</strong>。攻击者只发 SYN、永不回 ACK，服务器缓冲区被逐个占满：</p>
+<div class="mermaid">
+sequenceDiagram
+    participant A as 攻击客户端
+    participant S as Server
+    A-&gt;&gt;S: Open 1 (SYN)
+    Note over S: 分配缓冲区，等 ACK 1
+    A-&gt;&gt;S: Open 2 (SYN)
+    Note over S: 分配缓冲区，等 ACK 2
+    A-&gt;&gt;S: Open 3 (SYN)
+    Note over S: 分配缓冲区，等 ACK 3
+    A-&gt;&gt;S: Open 4/5/6 (SYN)
+    Note over S: No Buffers available 缓冲区耗尽
+    S--&gt;&gt;A: NAK
+</div>
 <blockquote><p>一句话记住：<strong>SYN Flood = 用大量"只握一半的手"耗尽服务器连接缓冲区</strong>，让正常用户无法建立连接。（第 5 章会讲更多传输层攻击。）</p></blockquote>
 <blockquote><p>✍️ SYN Flood = <strong>只发 SYN 不回 ACK</strong>，耗尽服务器连接缓冲区。</p></blockquote>
 <h3>5.3 广播洪泛攻击</h3>
 <p>攻击者把数据包发向网络的广播地址，路由器把它转发到目标网络，网络内所有主机都回应，形成<strong>流量放大</strong>：</p>
+<div class="mermaid">
+flowchart LR
+    A[&quot;Attacker 攻击者&quot;] --&gt;|&quot;Broadcast Packet 广播包&quot;| R[&quot;Router 路由器&quot;]
+    R --&gt; N[&quot;Target Network 目标网络&quot;]
+    N --&gt; M[&quot;Multiple Replies 大量回复&quot;]
+    M --&gt; V[&quot;目标被淹没&quot;]
+</div>
 <blockquote><p>这与第 1 章的 Smurf 攻击一脉相承：<strong>广播 + 放大</strong>是低成本搞瘫网络的经典套路。</p></blockquote>
 <blockquote><p>✍️ <strong>广播 = 放大器</strong>；Smurf / 广播洪泛 / 广播风暴都是这个套路。</p></blockquote>
 <h3>5.4 面向认证</h3>
 <p><strong>认证是证明一个人身份的过程</strong>——通常是用户名和密码；<strong>在网络中，通常使用地址来认证数据包</strong>（如互联网中用于识别数据包的 4 个地址）。</p>
 <p>网络里存在四种认证关系：</p>
 <div class="table-wrap"><table><thead><tr><th>认证类型</th><th>含义</th></tr></thead><tbody><tr><td>用户对主机</td><td>用户向计算机资源证明身份，最普遍</td></tr><tr><td>主机对主机</td><td>通常通过 IP 地址进行</td></tr><tr><td>用户对用户</td><td>合同、安全邮件，对在线拍卖有用</td></tr><tr><td>主机对用户</td><td>服务器向用户认证</td></tr></tbody></table></div>
+<div class="mermaid">
+flowchart TB
+    U[&quot;User 用户&quot;] --&gt;|&quot;User-to-host 用户对主机&quot;| H[&quot;Host 主机&quot;]
+    H --&gt;|&quot;Host-to-user 主机对用户&quot;| U
+    U -.-&gt;|&quot;User-to-user 用户对用户&quot;| U2[&quot;另一用户&quot;]
+    H -.-&gt;|&quot;Layer-to-layer 层对层认证&lt;br/&gt;应用/TCP/IP/物理网络各层&quot;| H2[&quot;另一主机&quot;]
+</div>
 <blockquote><p>攻击面就藏在"用地址认证"这件事上：地址是可以伪造的，第 3 章的 ARP 欺骗、第 9 章的邮件发信人伪造都源于此。</p></blockquote>
 <blockquote><p>✍️ 四种认证：<strong>用户对主机、主机对主机、用户对用户、主机对用户</strong>；弱点在"地址可伪造"。</p></blockquote>
 <h3>5.5 面向网络流</h3>
@@ -166,6 +239,49 @@
 <h3>自测（会背就打钩）</h3>
 <ul><li>说清 Bug、漏洞、利用三者区别</li><li>说出网络漏洞四大类及代表攻击</li><li>解释 SYN Flood 为什么能耗尽服务器</li></ul>
       </div>
+      <script src="../assets/js/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var cs = getComputedStyle(document.documentElement);
+  var v = function (n, d) { var x = cs.getPropertyValue(n).trim(); return x || d; };
+  window.mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'loose',
+    theme: 'base',
+    fontFamily: v('--font', 'sans-serif'),
+    themeVariables: {
+      primaryColor: v('--paper-2', '#f5f5f3'),
+      primaryTextColor: v('--ink', '#17181a'),
+      primaryBorderColor: v('--accent', '#6a5a9e'),
+      mainBkg: v('--paper-2', '#f5f5f3'),
+      nodeBorder: v('--accent', '#6a5a9e'),
+      textColor: v('--ink', '#17181a'),
+      titleColor: v('--ink', '#17181a'),
+      lineColor: v('--muted', '#71767f'),
+      secondaryColor: v('--paper-2', '#f5f5f3'),
+      tertiaryColor: v('--paper-2', '#f5f5f3'),
+      clusterBkg: v('--paper-2', '#f5f5f3'),
+      clusterBorder: v('--rule', '#e7e7e3'),
+      edgeLabelBackground: v('--paper', '#fbfbfa'),
+      noteBkgColor: v('--paper-2', '#f5f5f3'),
+      noteTextColor: v('--ink', '#17181a'),
+      noteBorderColor: v('--rule', '#e7e7e3'),
+      actorBkg: v('--paper-2', '#f5f5f3'),
+      actorBorder: v('--accent', '#6a5a9e'),
+      actorTextColor: v('--ink', '#17181a'),
+      signalColor: v('--muted', '#71767f'),
+      signalTextColor: v('--ink', '#17181a'),
+      labelBoxBkgColor: v('--paper-2', '#f5f5f3'),
+      labelBoxBorderColor: v('--rule', '#e7e7e3'),
+      labelTextColor: v('--ink', '#17181a'),
+      loopTextColor: v('--ink', '#17181a'),
+      altBackground: v('--paper', '#fbfbfa')
+    }
+  });
+  window.mermaid.run({ querySelector: '.mermaid' });
+})();
+</script>
       <a class="back" href="index.html">← 全部笔记</a>
     </article>
     <footer class="foot">
@@ -174,10 +290,10 @@
     </footer>
   </main>
 </div>
-<script src="../assets/js/main.js?v=4ffb4092"></script>
-<script src="../assets/js/weather.js?v=4ffb4092"></script>
-<script src="../assets/js/daynight.js?v=4ffb4092"></script>
-<script src="../assets/js/leaves.js?v=4ffb4092"></script>
+<script src="../assets/js/main.js?v=aef7e41c"></script>
+<script src="../assets/js/weather.js?v=aef7e41c"></script>
+<script src="../assets/js/daynight.js?v=aef7e41c"></script>
+<script src="../assets/js/leaves.js?v=aef7e41c"></script>
 <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>

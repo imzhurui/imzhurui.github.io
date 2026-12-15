@@ -11,7 +11,7 @@
 <meta property="og:description" content="P2DR 与防火墙三条件，包过滤、状态检测、应用层防火墙/WAF 三代演化，Netfilter 五链四表。">
 <link rel="canonical" href="https://imzhurui.github.io/notes/netsec-ch8.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/css/style.css?v=4ffb4092">
+<link rel="stylesheet" href="../assets/css/style.css?v=aef7e41c">
 <script>
   (function () {
     try {
@@ -76,10 +76,13 @@
   </aside>
   <main class="main" id="main">
     <article>
-      <header class="article-header">
-        <p class="meta">2026 年 12 月 15 日 · 完成</p>
-        <h1>网络安全 第 8 章 · 防火墙技术精讲</h1>
-        <p class="article-tags">网络安全</p>
+      <header class="article-header has-cover">
+        <div class="article-head-main">
+          <p class="meta">2026 年 12 月 15 日 · 完成</p>
+          <h1>网络安全 第 8 章 · 防火墙技术精讲</h1>
+          <p class="article-tags">网络安全</p>
+        </div>
+        <figure class="note-cover"><img src="../assets/notes/netsec-ch8.svg" alt="" loading="lazy" decoding="async"></figure>
       </header>
       <div class="prose">
 <p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
@@ -90,6 +93,13 @@
 <p>Netfilter / iptables 是这套思想在 Linux 上的<strong>具体落地</strong>，两个实验则让你亲手验证“包过滤能被绕过、WAF 能挡 Web 攻击”。</p>
 <p>先记住一个坐标：<strong>防火墙属于 P2DR 模型里的“防护（Protection）”</strong>，它管的是边界“能不能过”；下一章的入侵检测（IDS）才管“检测（Detection）”。两者分工不同，别混。</p>
 <blockquote><p>✍️ P2DR=<strong>P 策略（核心）、P 防护、D 检测、R 响应</strong>。防火墙属于<strong>防护</strong>，IDS 属于<strong>检测</strong>。</p></blockquote>
+<div class="mermaid">
+flowchart LR
+A[P 策略] --&gt; B[Protection 防护&lt;br&gt;防火墙/IPS/加密]
+B --&gt; C[Detection 检测&lt;br&gt;IDS]
+C --&gt; D[Response 响应]
+D --&gt; A
+</div>
 <h3>一、防火墙是什么：定义与三个条件</h3>
 <p>防火墙是一种访问控制设备，置于不同网络安全域之间，是<strong>一系列部件的组合</strong>，是不同网络安全域间通信流的<strong>唯一通道</strong>，能根据安全策略控制（允许、拒绝、监视、记录）进出网络的访问行为。</p>
 <p>它必须同时满足<strong>三个条件</strong>，这三条是简答题高频考点：</p>
@@ -110,6 +120,13 @@
 <p><strong>包过滤的依据</strong>（也就是它能看到的字段）：</p>
 <ul><li><strong>数据包协议类型</strong>：TCP、UDP、ICMP、IGMP 等</li><li><strong>源、目的 IP 地址</strong></li><li><strong>源、目的端口</strong>：FTP、HTTP、DNS 等</li><li><strong>IP 选项</strong>：源路由、记录路由等</li><li><strong>TCP 选项</strong>：SYN、ACK、FIN、RST 等</li><li><strong>其他协议选项</strong>：ICMP ECHO、ICMP ECHO REPLY 等</li><li><strong>数据包流向</strong>：in 或 out</li></ul>
 <p>一句话概括它的视野：<strong>只看包头，不看内容</strong>。这既是它快的理由，也是它弱的根因。</p>
+<div class="mermaid">
+flowchart LR
+A[数据包到达] --&gt; B{逐条匹配 ACL}
+B --&gt;|匹配允许| C[转发]
+B --&gt;|匹配拒绝| D[丢弃]
+B --&gt;|无匹配| E[按默认策略处理]
+</div>
 <h3>四、ACL 规则与两种基本策略</h3>
 <p>ACL（访问控制列表）里的规则是<strong>按顺序使用</strong>的：匹配则执行，<strong>后面的规则不再使用</strong>。所以<strong>规则的顺序对安全性有重要影响</strong>——把宽泛规则放前面，后面的精细规则就永远轮不到。</p>
 <blockquote><p>✍️ ACL <strong>匹配即停、顺序影响安全</strong>。两策略：<strong>No 默认拒绝（安全）/ Yes 默认允许（危险）</strong>。绕过靠源端口与 ACK 标志，修复要限源端口、加 ACK 位。</p></blockquote>
@@ -138,6 +155,14 @@
 <p><strong>TCP 连接的状态演进</strong>（三次握手在状态表里的样子）：</p>
 <div class="table-wrap"><table><thead><tr><th>阶段</th><th>客户端发的包</th><th>防火墙记录的状态</th></tr></thead><tbody><tr><td>连接建立</td><td>SYN</td><td><strong>连接请求</strong></td></tr><tr><td>服务器响应</td><td>SYN-ACK</td><td><strong>连接建立中</strong></td></tr><tr><td>握手完成</td><td>ACK</td><td><strong>已建立</strong></td></tr><tr><td>关闭请求</td><td>FIN</td><td><strong>关闭请求</strong></td></tr><tr><td>四次挥手</td><td>FIN/ACK 交互</td><td>关闭</td></tr></tbody></table></div>
 <p><strong>UDP 没有连接状态</strong>，怎么办？防火墙用<strong>超时</strong>来判断一个伪连接是否结束——一段时间没有相关包，就把它从状态表里清掉。</p>
+<div class="mermaid">
+stateDiagram-v2
+[*] --&gt; 连接请求: SYN
+连接请求 --&gt; 建立中: SYN-ACK
+建立中 --&gt; 已建立: ACK
+已建立 --&gt; 关闭请求: FIN
+关闭请求 --&gt; [*]: 四次挥手完成
+</div>
 <h3>七、状态检测的优缺点</h3>
 <p><strong>优点</strong>：</p>
 <ul><li><strong>状态感知能力（高安全性）</strong>：它是“有状态的”，不仅检查头部，还跟踪所有连接的状态，在状态表中记录每个会话的关键信息（连接时间、源/目标 IP、端口号和序列号）。</li><li><strong>自动放行返回流量</strong>：一旦内部主机发起出站连接，防火墙就在状态表里记录它；属于该会话的<strong>入站返回包，即使没有显式入站规则，也自动放行</strong>——这大大简化了规则集。</li><li><strong>管理复杂度降低</strong>：管理员不再需要为每个服务手动创建成对的出/入站规则，只需定义出站规则。</li></ul>
@@ -177,6 +202,18 @@
 <p><strong>五个钩子点</strong>：</p>
 <blockquote><p>✍️ 五钩子=<strong>PREROUTING（进入）、INPUT（到本机）、FORWARD（转发）、OUTPUT（本机发出）、POSTROUTING（离开）</strong>。DNAT 在 PREROUTING，SNAT 在 POSTROUTING。</p></blockquote>
 <div class="table-wrap"><table><thead><tr><th>钩子点</th><th>触发时机</th><th>典型用途</th></tr></thead><tbody><tr><td><strong>PREROUTING</strong></td><td>数据包刚进入网络栈</td><td>改目的地址（DNAT）</td></tr><tr><td><strong>INPUT</strong></td><td>数据包被路由到<strong>本机</strong></td><td>过滤入站包</td></tr><tr><td><strong>FORWARD</strong></td><td>需要<strong>转发</strong>到其他接口</td><td>过滤转发包</td></tr><tr><td><strong>OUTPUT</strong></td><td>本机生成的数据包发送前</td><td>过滤出站包</td></tr><tr><td><strong>POSTROUTING</strong></td><td>数据包即将离开网络栈</td><td>改源地址（SNAT）</td></tr></tbody></table></div>
+<div class="mermaid">
+flowchart LR
+A[包进入] --&gt; B[PREROUTING]
+B --&gt; C{路由判断}
+C --&gt;|目标是本机| D[INPUT]
+C --&gt;|需转发| E[FORWARD]
+D --&gt; F[本机应用]
+F --&gt; G[OUTPUT]
+E --&gt; H[POSTROUTING]
+G --&gt; H
+H --&gt; I[包离开]
+</div>
 <p>这张图是理解 iptables 的钥匙：<strong>一个包走哪条链，取决于它“从哪来、到哪去、是不是本机收发”。</strong></p>
 <h3>十二、netfilter 与 iptables：表、链、规则三层结构</h3>
 <p>Netfilter 由两个组件组成：<strong>netfilter</strong> 和 <strong>iptables（ip6tables）</strong>。</p>
@@ -248,6 +285,49 @@ iptables -t nat -A FORWARD -p ALL -s 128.199.66.1 -j REJECT</code></pre>
 <h3>自测（会背就打钩）</h3>
 <ul><li>防火墙三条件、五大功能、DMZ 作用</li><li>包过滤依据、ACL 两策略与两种绕过修复</li><li>包过滤与状态检测的优缺点对比</li><li>TCP 在状态表里的状态演进与 UDP 超时</li><li>应用层防火墙/WAF 的过滤方式与部署方式</li><li>三代防火墙对比（层次/对象/安全/性能）</li><li>Netfilter 五钩子、三表、链表对应、iptables 读规则</li></ul>
       </div>
+      <script src="../assets/js/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var cs = getComputedStyle(document.documentElement);
+  var v = function (n, d) { var x = cs.getPropertyValue(n).trim(); return x || d; };
+  window.mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'loose',
+    theme: 'base',
+    fontFamily: v('--font', 'sans-serif'),
+    themeVariables: {
+      primaryColor: v('--paper-2', '#f5f5f3'),
+      primaryTextColor: v('--ink', '#17181a'),
+      primaryBorderColor: v('--accent', '#6a5a9e'),
+      mainBkg: v('--paper-2', '#f5f5f3'),
+      nodeBorder: v('--accent', '#6a5a9e'),
+      textColor: v('--ink', '#17181a'),
+      titleColor: v('--ink', '#17181a'),
+      lineColor: v('--muted', '#71767f'),
+      secondaryColor: v('--paper-2', '#f5f5f3'),
+      tertiaryColor: v('--paper-2', '#f5f5f3'),
+      clusterBkg: v('--paper-2', '#f5f5f3'),
+      clusterBorder: v('--rule', '#e7e7e3'),
+      edgeLabelBackground: v('--paper', '#fbfbfa'),
+      noteBkgColor: v('--paper-2', '#f5f5f3'),
+      noteTextColor: v('--ink', '#17181a'),
+      noteBorderColor: v('--rule', '#e7e7e3'),
+      actorBkg: v('--paper-2', '#f5f5f3'),
+      actorBorder: v('--accent', '#6a5a9e'),
+      actorTextColor: v('--ink', '#17181a'),
+      signalColor: v('--muted', '#71767f'),
+      signalTextColor: v('--ink', '#17181a'),
+      labelBoxBkgColor: v('--paper-2', '#f5f5f3'),
+      labelBoxBorderColor: v('--rule', '#e7e7e3'),
+      labelTextColor: v('--ink', '#17181a'),
+      loopTextColor: v('--ink', '#17181a'),
+      altBackground: v('--paper', '#fbfbfa')
+    }
+  });
+  window.mermaid.run({ querySelector: '.mermaid' });
+})();
+</script>
       <a class="back" href="index.html">← 全部笔记</a>
     </article>
     <footer class="foot">
@@ -256,10 +336,10 @@ iptables -t nat -A FORWARD -p ALL -s 128.199.66.1 -j REJECT</code></pre>
     </footer>
   </main>
 </div>
-<script src="../assets/js/main.js?v=4ffb4092"></script>
-<script src="../assets/js/weather.js?v=4ffb4092"></script>
-<script src="../assets/js/daynight.js?v=4ffb4092"></script>
-<script src="../assets/js/leaves.js?v=4ffb4092"></script>
+<script src="../assets/js/main.js?v=aef7e41c"></script>
+<script src="../assets/js/weather.js?v=aef7e41c"></script>
+<script src="../assets/js/daynight.js?v=aef7e41c"></script>
+<script src="../assets/js/leaves.js?v=aef7e41c"></script>
 <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>

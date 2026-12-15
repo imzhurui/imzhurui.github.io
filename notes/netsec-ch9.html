@@ -11,7 +11,7 @@
 <meta property="og:description" content="防火墙的盲区，HIDS 与 NIDS，误用检测与异常检测，Snort 四层架构与规则语法。">
 <link rel="canonical" href="https://imzhurui.github.io/notes/netsec-ch9.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/css/style.css?v=4ffb4092">
+<link rel="stylesheet" href="../assets/css/style.css?v=aef7e41c">
 <script>
   (function () {
     try {
@@ -76,10 +76,13 @@
   </aside>
   <main class="main" id="main">
     <article>
-      <header class="article-header">
-        <p class="meta">2026 年 12 月 15 日 · 完成</p>
-        <h1>网络安全 第 9 章 · 入侵检测精讲</h1>
-        <p class="article-tags">网络安全</p>
+      <header class="article-header has-cover">
+        <div class="article-head-main">
+          <p class="meta">2026 年 12 月 15 日 · 完成</p>
+          <h1>网络安全 第 9 章 · 入侵检测精讲</h1>
+          <p class="article-tags">网络安全</p>
+        </div>
+        <figure class="note-cover"><img src="../assets/notes/netsec-ch9.svg" alt="" loading="lazy" decoding="async"></figure>
       </header>
       <div class="prose">
 <p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
@@ -110,6 +113,14 @@
 <p><strong>第二层：它做不到什么。</strong> 两个致命盲区，正是 IDS 存在的理由：</p>
 <ul><li><strong>旁路</strong>：攻击包根本没经过防火墙，防火墙无能为力。</li><li><strong>内部攻击</strong>：攻击者本来就在内网，防火墙管不到“自己人”。</li></ul>
 <p>一句话总结：<strong>防火墙防的是“外面的坏人从门进来”，IDS 防的是“坏人已经进来了，或者根本没走门”。</strong></p>
+<div class="mermaid">
+flowchart LR
+A[外部攻击者] --&gt;|经过防火墙| B[防火墙拦截]
+A --&gt;|旁路/内部| C[绕过防火墙]
+C --&gt; D[IDS 检测并报警]
+B --&gt; E[放行的流量]
+E --&gt; D
+</div>
 <h3>四、防火墙的两大局限</h3>
 <p>课件用两张图讲了同一件事，值得分开记：</p>
 <blockquote><p>✍️ 两大局限=<strong>攻击包没经过防火墙</strong>、<strong>拓扑有旁路</strong>。这正是防火墙三条件第一条的反面：一旦不是“唯一通道”，防护就漏了。</p></blockquote>
@@ -122,6 +133,11 @@
 <div class="table-wrap"><table><thead><tr><th>阶段</th><th>名称</th><th>典型动作</th></tr></thead><tbody><tr><td><strong>Phase 1</strong></td><td><strong>Discover &amp; Map（发现与探测）</strong></td><td>自动化扫描与探测（Scanning &amp; probing），摸清目标有哪些主机、端口、服务</td></tr><tr><td><strong>Phase 2</strong></td><td><strong>Penetrate Perimeter（突破边界）</strong></td><td>密码攻击（Password attacks）、应用攻击（App. Attack）、协议漏洞利用（Protocol exploits）、欺骗（Spoofing）、提权（Privilege grabbing）</td></tr><tr><td><strong>Phase 3</strong></td><td><strong>Attack / Control Resources（攻击与控制）</strong></td><td>拒绝服务（Denial of Service）、植入后门、控制资源</td></tr></tbody></table></div>
 <p>这个三阶段模型很有用：<strong>扫描阶段</strong>对应第4章的端口扫描，<strong>突破阶段</strong>对应注入/漏洞利用，<strong>控制阶段</strong>对应木马/僵尸网络。IDS 在这三阶段都能留下检测点——<strong>扫描有流量特征，漏洞利用有攻击载荷，控制有外连行为。</strong></p>
 <blockquote><p>✍️ 入侵三阶段=<strong>Phase1 探测扫描 → Phase2 突破边界（密码/应用/协议/欺骗/提权）→ Phase3 攻击控制（DoS/后门）</strong>。三阶段都留检测点。</p></blockquote>
+<div class="mermaid">
+flowchart LR
+A[Phase1 探测&lt;br&gt;扫描/probing] --&gt; B[Phase2 突破&lt;br&gt;密码/应用/协议/欺骗]
+B --&gt; C[Phase3 攻击控制&lt;br&gt;DoS/后门/控制]
+</div>
 <h3>六、HIDS：基于主机的入侵检测</h3>
 <p><strong>基于主机的入侵检测系统（Host-based IDS）</strong>：在<strong>主机上安装监控程序</strong>，实时收集<strong>系统日志、文件变化、进程活动和用户操作</strong>等信息，并利用<strong>特征匹配和行为分析</strong>技术检测异常行为。当发现未经授权的访问、恶意程序运行或文件被非法修改时，系统会及时发出警报并采取相应措施。</p>
 <blockquote><p>✍️ HIDS=<strong>主机装监控，看日志/文件/进程/用户操作</strong>，用特征匹配+行为分析。优势=<strong>能抓 NIDS 看不到的、不怕加密、不受交换影响、能查木马与完整性破坏</strong>。</p></blockquote>
@@ -190,6 +206,13 @@ shell</code></pre>
 <ul><li><strong>数据包解码器（Packet Decoder）</strong></li><li><strong>预处理器（Preprocessor）</strong></li><li><strong>检测引擎（Detection Engine）</strong></li><li><strong>日志和报警子系统（Logging &amp; Alerting）</strong></li></ul>
 <p><strong>功能特点</strong>：<strong>跨平台、功能完备、便于扩展</strong>。</p>
 <p>数据流是这样的：</p>
+<div class="mermaid">
+flowchart LR
+A[网卡抓包&lt;br&gt;libpcap] --&gt; B[数据包解码器]
+B --&gt; C[预处理器]
+C --&gt; D[检测引擎&lt;br&gt;规则匹配]
+D --&gt; E[日志/报警输出插件]
+</div>
 <h3>十五、数据包解码器与 libpcap</h3>
 <p><strong>libpcap</strong>：外部数据包捕获库（UNIX 上是 libpcap，Windows 移植版是 <strong>WinPcap</strong>）。它负责<strong>捕获原始数据包</strong>，供 Snort 后续处理。</p>
 <p><strong>数据包解码器</strong>：一系列解码器，<strong>按照 OSI 模型逐层处理</strong>每个数据包的特定协议元素（链路层 → 网络层 → 传输层 → 应用层）。随着数据包被解码，解码后的数据存储在 Snort 的数据结构中，<strong>以供分析</strong>。</p>
@@ -288,6 +311,49 @@ alert tcp $EXTERNAL_NET any -&gt; $SMTP_SERVERS $HTTP_PORTS</code></pre>
 <h3>自测（会背就打钩）</h3>
 <ul><li>为什么有防火墙还要 IDS（两大盲区）</li><li>入侵检测与 IDS 的定义区别、发展史四个人物/系统</li><li>HIDS 与 NIDS 的信息来源、优缺点对比</li><li>黑客入侵三阶段各自的动作</li><li>误用检测与异常检测的原理、优缺点</li><li>Snort 四大组成与数据流</li><li>Snort 规则头语法、常用选项（content/depth/offset/flags）</li></ul>
       </div>
+      <script src="../assets/js/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var cs = getComputedStyle(document.documentElement);
+  var v = function (n, d) { var x = cs.getPropertyValue(n).trim(); return x || d; };
+  window.mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'loose',
+    theme: 'base',
+    fontFamily: v('--font', 'sans-serif'),
+    themeVariables: {
+      primaryColor: v('--paper-2', '#f5f5f3'),
+      primaryTextColor: v('--ink', '#17181a'),
+      primaryBorderColor: v('--accent', '#6a5a9e'),
+      mainBkg: v('--paper-2', '#f5f5f3'),
+      nodeBorder: v('--accent', '#6a5a9e'),
+      textColor: v('--ink', '#17181a'),
+      titleColor: v('--ink', '#17181a'),
+      lineColor: v('--muted', '#71767f'),
+      secondaryColor: v('--paper-2', '#f5f5f3'),
+      tertiaryColor: v('--paper-2', '#f5f5f3'),
+      clusterBkg: v('--paper-2', '#f5f5f3'),
+      clusterBorder: v('--rule', '#e7e7e3'),
+      edgeLabelBackground: v('--paper', '#fbfbfa'),
+      noteBkgColor: v('--paper-2', '#f5f5f3'),
+      noteTextColor: v('--ink', '#17181a'),
+      noteBorderColor: v('--rule', '#e7e7e3'),
+      actorBkg: v('--paper-2', '#f5f5f3'),
+      actorBorder: v('--accent', '#6a5a9e'),
+      actorTextColor: v('--ink', '#17181a'),
+      signalColor: v('--muted', '#71767f'),
+      signalTextColor: v('--ink', '#17181a'),
+      labelBoxBkgColor: v('--paper-2', '#f5f5f3'),
+      labelBoxBorderColor: v('--rule', '#e7e7e3'),
+      labelTextColor: v('--ink', '#17181a'),
+      loopTextColor: v('--ink', '#17181a'),
+      altBackground: v('--paper', '#fbfbfa')
+    }
+  });
+  window.mermaid.run({ querySelector: '.mermaid' });
+})();
+</script>
       <a class="back" href="index.html">← 全部笔记</a>
     </article>
     <footer class="foot">
@@ -296,10 +362,10 @@ alert tcp $EXTERNAL_NET any -&gt; $SMTP_SERVERS $HTTP_PORTS</code></pre>
     </footer>
   </main>
 </div>
-<script src="../assets/js/main.js?v=4ffb4092"></script>
-<script src="../assets/js/weather.js?v=4ffb4092"></script>
-<script src="../assets/js/daynight.js?v=4ffb4092"></script>
-<script src="../assets/js/leaves.js?v=4ffb4092"></script>
+<script src="../assets/js/main.js?v=aef7e41c"></script>
+<script src="../assets/js/weather.js?v=aef7e41c"></script>
+<script src="../assets/js/daynight.js?v=aef7e41c"></script>
+<script src="../assets/js/leaves.js?v=aef7e41c"></script>
 <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>

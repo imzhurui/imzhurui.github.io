@@ -11,7 +11,7 @@
 <meta property="og:description" content="我只是一个 AI 用户，拿不到服务端真值。所以先自己搭一个靶场，用可控泄露校准测量方法，再拿这套方法去测真实产品。">
 <link rel="canonical" href="https://imzhurui.github.io/notes/privacy-measurement-design.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/css/style.css?v=4ffb4092">
+<link rel="stylesheet" href="../assets/css/style.css?v=aef7e41c">
 <script>
   (function () {
     try {
@@ -77,9 +77,12 @@
   <main class="main" id="main">
     <article>
       <header class="article-header">
-        <p class="meta">2026 年 12 月 14 日 · 草稿</p>
-        <h1>怎么测量 AI 的隐私泄露：一个自建靶场的设计</h1>
-        <p class="article-tags">研究设计</p>
+        <div class="article-head-main">
+          <p class="meta">2026 年 12 月 14 日 · 草稿</p>
+          <h1>怎么测量 AI 的隐私泄露：一个自建靶场的设计</h1>
+          <p class="article-tags">研究设计</p>
+        </div>
+        
       </header>
       <div class="prose">
 <p>想测「AI 应用宣称的隐私保护到底做到了多少」，第一件事就撞墙：我只是一个用户，看不到服务端收到了什么。没有真值，所有测量都只是猜。</p>
@@ -112,6 +115,7 @@
 <h2>待办</h2>
 <ul><li>前端聊天页</li><li>服务端 + 请求日志</li><li>四档 leak_mode 开关</li><li>测量脚本（出域量 / 原文占比 / 重建误差）</li><li>盲测一遍，记录结果与猜想的差异</li><li>换成真实小模型重跑</li></ul>
       </div>
+      
       <a class="back" href="index.html">← 全部笔记</a>
     </article>
     <footer class="foot">
@@ -120,10 +124,10 @@
     </footer>
   </main>
 </div>
-<script src="../assets/js/main.js?v=4ffb4092"></script>
-<script src="../assets/js/weather.js?v=4ffb4092"></script>
-<script src="../assets/js/daynight.js?v=4ffb4092"></script>
-<script src="../assets/js/leaves.js?v=4ffb4092"></script>
+<script src="../assets/js/main.js?v=aef7e41c"></script>
+<script src="../assets/js/weather.js?v=aef7e41c"></script>
+<script src="../assets/js/daynight.js?v=aef7e41c"></script>
+<script src="../assets/js/leaves.js?v=aef7e41c"></script>
 <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>

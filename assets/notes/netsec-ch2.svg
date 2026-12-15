@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="漏洞盾牌示意" class="hero-art" role="img" viewBox="0 0 300 300">
+      <defs><linearGradient id="lg2" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#b23a48"/></linearGradient></defs>
+      <g fill="none" opacity=".6" stroke="url(#lg2)" stroke-width="2">
+        <path d="M150 34 L232 66 V150 Q232 216 150 258 Q68 216 68 150 V66 Z"/>
+        <path d="M150 66 L202 86 V150 Q202 194 150 222 Q98 194 98 150 V86 Z" opacity=".6"/>
+      </g>
+      <path d="M150 118 l9 20 22 3 -16 15 4 22 -19 -11 -19 11 4 -22 -16 -15 22 -3 Z" fill="#b23a48" opacity=".85"/>
+      <circle cx="150" cy="150" fill="#0f766e" r="4"/>
+    </svg>

@@ -11,7 +11,7 @@
 <meta property="og:description" content="网络空间与网络安全的概念、分层模型、IP/MAC/端口与子网、交换与路由，以及三件抓包工具：tcpdump、Wireshark、Scapy。">
 <link rel="canonical" href="https://imzhurui.github.io/notes/netsec-ch1.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/css/style.css?v=4ffb4092">
+<link rel="stylesheet" href="../assets/css/style.css?v=aef7e41c">
 <script>
   (function () {
     try {
@@ -76,10 +76,13 @@
   </aside>
   <main class="main" id="main">
     <article>
-      <header class="article-header">
-        <p class="meta">2026 年 12 月 15 日 · 完成</p>
-        <h1>网络安全 第 1 章 · 基础知识精讲</h1>
-        <p class="article-tags">网络安全</p>
+      <header class="article-header has-cover">
+        <div class="article-head-main">
+          <p class="meta">2026 年 12 月 15 日 · 完成</p>
+          <h1>网络安全 第 1 章 · 基础知识精讲</h1>
+          <p class="article-tags">网络安全</p>
+        </div>
+        <figure class="note-cover"><img src="../assets/notes/netsec-ch1.svg" alt="" loading="lazy" decoding="async"></figure>
       </header>
       <div class="prose">
 <p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
@@ -114,6 +117,21 @@
 <blockquote><p>"+1" 表示配套的实验课时。<strong>考核：实验测评占 50 分</strong>，含 5 个实验（环境搭建与嗅探伪造、局域网、传输层、域名系统、防火墙），自由组队 3 人一组，报告需注明分工与完成情况；时间 1–16 周周二 1–2 节，教室 135+226。</p></blockquote>
 <h2>二、计算机网络：从电报走到互联网</h2>
 <h3>一条时间线看懂网络是怎么长出来的</h3>
+<div class="mermaid">
+timeline
+    title 计算机网络发展里程碑
+    1837 : 莫尔斯与盖尔发明继电器，长距离信号传输成为可能
+    1844 : 华盛顿—巴尔的摩首条电报线路
+    1866 : 首条跨大西洋电缆
+    1875 : 电话诞生
+    1969 : ARPANET 上线，仅 4 个节点
+    1973 : TCP/IP 开始开发 ; 以太网被提出
+    1983 : TCP/IP 成为 ARPANET 正式协议
+    1986 : NSFNET 启动
+    1988 : 互联网蠕虫感染超过 6000 台主机
+    1991 : CERN 发布 WWW
+    1995 : 首批 ISP 出现
+</div>
 <blockquote><p>注意 1980/1988 年的两个"第一次恶意事件"——ARPANET 病毒（意外）与互联网蠕虫。安全与网络几乎同龄，这不是巧合：只要系统互联互通，就有人研究如何滥用它。</p></blockquote>
 <blockquote><p>✍️ 关键节点：1969 ARPANET、1983 TCP/IP 正式协议、1991 WWW；1988 互联网蠕虫——安全与网络几乎同龄。</p></blockquote>
 <h3>两个基础定义</h3>
@@ -125,6 +143,20 @@
 <p>为什么分层？因为两台相距万里的主机要通信，涉及物理信号、寻址、路由、可靠传输、应用语义等一大堆问题。分层把大问题切成小问题，每层只对上层负责。</p>
 <p>分层模型里的几个关键概念：</p>
 <ul><li><strong>协议（Protocol）</strong>：同层实体之间通信的约定。</li><li><strong>SAP（Service Access Point，服务访问点）</strong>：相邻层之间交换信息的接口。</li><li><strong>每层提供的典型功能</strong>：拆分与重组、封装、连接控制、顺序递交、流控制、出错控制、复用。</li></ul>
+<div class="mermaid">
+flowchart TB
+    subgraph S[&quot;发送端&quot;]
+        A7[&quot;应用层数据&quot;] --&gt; A4[&quot;传输层：分段 + 端口&quot;]
+        A4 --&gt; A3[&quot;网络层：封装 IP 地址&quot;]
+        A3 --&gt; A2[&quot;链路层：封装 MAC 地址&quot;]
+    end
+    A2 --&gt;|&quot;比特流经介质传输&quot;| B2
+    subgraph R[&quot;接收端&quot;]
+        B2[&quot;链路层：解封装 MAC&quot;] --&gt; B3[&quot;网络层：解封装 IP&quot;]
+        B3 --&gt; B4[&quot;传输层：重组 + 定位端口&quot;]
+        B4 --&gt; B7[&quot;应用层：还原数据&quot;]
+    end
+</div>
 <blockquote><p>封装的直觉：每层都给数据贴一张"本层标签"，越往下贴得越多；到接收端再一层层撕掉。安全分析里我们做的"抓包"，就是去看这些标签。</p></blockquote>
 <h2>三、OSI 七层 vs TCP/IP 四层</h2>
 <h3>两个模型对照</h3>
@@ -207,6 +239,15 @@ tcpdump arp</code></pre>
 <blockquote><p>✍️ Scapy：<code>send()</code> 发 IP 包自动填链路层、<code>sendp()</code> 自己写 Ether 层、<code>sr()/sr1()</code> 收应答、<code>sniff()</code> 嗅探、<code>wrpcap/rdpcap</code> 存取。</p></blockquote>
 <h2>七、动手实验：从抓包到攻击复现</h2>
 <h3>实验环境拓扑</h3>
+<div class="mermaid">
+flowchart LR
+    INET[&quot;Internet&quot;] --- R1[&quot;路由器 R1&quot;]
+    R1 ---|&quot;192.168.3.1/24&quot;| S1[&quot;内网交换机 S1&quot;]
+    S1 --- C[&quot;Client 192.168.3.10/28&quot;]
+    S1 --- IS[&quot;Internal Server 192.168.3.200/24&quot;]
+    R1 ---|&quot;192.168.4.1/24&quot;| ES[&quot;External Server 192.168.4.105/24&quot;]
+    R1 ---|&quot;192.168.2.1/24&quot;| AT[&quot;Attacker 192.168.2.100/24&quot;]
+</div>
 <h3>实验目的</h3>
 <ul><li>熟练搭建不同拓扑结构的实验环境；</li><li>熟练使用 tcpdump、Wireshark 进行网络流量分析；</li><li>掌握 Scapy 用法，能构造常见协议数据包；</li><li>为后续章节实验准备基本操作技能。</li></ul>
 <h3>实验 1：用 tcpdump 分析 ICMP 流量</h3>
@@ -221,12 +262,65 @@ tcpdump arp</code></pre>
 <ul><li>域名解析涉及哪些 IP 包？请求与响应分别是什么？</li><li>ARP 解析中，<strong>网关的 MAC 地址</strong>是什么？</li><li>Client 与服务器的<strong>连接建立与拆除</strong>过程（三次握手 / 四次挥手）；</li><li>用<strong>协议流追踪</strong>功能提取 Web 访问中的 <strong>Cookie</strong> 信息。</li></ul>
 <h3>实验 3：用 Scapy 构造 ICMP 并复现 Smurf 攻击</h3>
 <p>先用 Scapy 生成一个包含 IP 层、ICMP 层、负载层的完整 ping 包；再<strong>伪造受害者 IP</strong>，向反射放大区广播地址 <code>192.168.3.255</code> 发送 ICMP Echo Request 广播包，使区内所有主机都向受害者返回 Echo Reply，导致受害者被大量响应包淹没、网络拥塞或服务不可用——这就是 <strong>Smurf 攻击</strong>。</p>
+<div class="mermaid">
+flowchart LR
+    A[&quot;攻击者：伪造源IP=受害者&quot;] --&gt;|&quot;ICMP Echo Request 广播&quot;| B[&quot;反射放大区 192.168.3.255&quot;]
+    B --&gt; C1[&quot;主机1&quot;]
+    B --&gt; C2[&quot;主机2&quot;]
+    B --&gt; C3[&quot;主机N&quot;]
+    C1 --&gt;|&quot;Echo Reply&quot;| V[&quot;受害者：被响应洪泛淹没&quot;]
+    C2 --&gt; V
+    C3 --&gt; V
+</div>
 <blockquote><p>原理小结：Smurf = <strong>伪造源地址 + 广播 + 放大</strong>。类似的思路还出现在后面的 UDP 反射放大、DNS 反射放大攻击中，掌握这一章就能举一反三。</p></blockquote>
 <blockquote><p>✍️ Smurf = <strong>伪造源 IP + 广播 + 放大</strong>；同类套路还有 UDP 反射放大、DNS 反射放大。</p></blockquote>
 <blockquote><p><strong>小结</strong>：✍️ 抄下来 · 考前背这一页 上面每节的「记这里」串起来就是这 8 行 —— 抄在本子上，考前背这一页。 <strong>三要素</strong>：网络空间 = 载体(通讯系统) + 主体(网络用户) + 虚拟交互空间； Gibson 1982。<strong>三定义</strong>：网络空间(交互) → 网络空间安全(所有通信系统+数据+衍生安全) → 网络安全(软硬件+数据，CIA)。<strong>分层</strong>：OSI 七层是理论模型，TCP/IP 四层是现实实现；每层不检查数据，逐层封装/解封装。<strong>三层地址</strong>：端口=哪个应用，IP=哪台设备，MAC=哪块网卡。<strong>IP vs MAC</strong>：IP 逻辑地址会变(收件地址)，MAC 48位物理地址固定(身份证号)。<strong>子网/CIDR</strong>：<code>IP/前缀长度</code>，/24 可容纳 254 台；同子网 = IP 与掩码按位与。<strong>设备</strong>：交换机看 MAC、源 MAC 自学习、泛洪广播；路由器看 IP 连不同网、丢弃广播。<strong>工具+Smurf</strong>：tcpdump 看流量 / Wireshark 可视化 / Scapy 造包；Smurf = 伪造源IP + 广播 + 放大。</p></blockquote>
 <h3>自测（会背就打钩）</h3>
 <ul><li>说清网络空间三要素与三个安全定义的区别</li><li>OSI 七层是理论模型，TCP/IP 四层是现实实现</li><li>端口/IP/MAC 分别标识什么；IP 与 MAC 有何区别</li><li>/24 能容纳多少主机；如何判断同子网</li><li>交换机自学习与路由器转发的区别</li><li>三种工具的分工；Scapy 四种发送方式</li><li>Smurf 攻击 = 伪造源 IP + 广播 + 放大</li></ul>
       </div>
+      <script src="../assets/js/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var cs = getComputedStyle(document.documentElement);
+  var v = function (n, d) { var x = cs.getPropertyValue(n).trim(); return x || d; };
+  window.mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'loose',
+    theme: 'base',
+    fontFamily: v('--font', 'sans-serif'),
+    themeVariables: {
+      primaryColor: v('--paper-2', '#f5f5f3'),
+      primaryTextColor: v('--ink', '#17181a'),
+      primaryBorderColor: v('--accent', '#6a5a9e'),
+      mainBkg: v('--paper-2', '#f5f5f3'),
+      nodeBorder: v('--accent', '#6a5a9e'),
+      textColor: v('--ink', '#17181a'),
+      titleColor: v('--ink', '#17181a'),
+      lineColor: v('--muted', '#71767f'),
+      secondaryColor: v('--paper-2', '#f5f5f3'),
+      tertiaryColor: v('--paper-2', '#f5f5f3'),
+      clusterBkg: v('--paper-2', '#f5f5f3'),
+      clusterBorder: v('--rule', '#e7e7e3'),
+      edgeLabelBackground: v('--paper', '#fbfbfa'),
+      noteBkgColor: v('--paper-2', '#f5f5f3'),
+      noteTextColor: v('--ink', '#17181a'),
+      noteBorderColor: v('--rule', '#e7e7e3'),
+      actorBkg: v('--paper-2', '#f5f5f3'),
+      actorBorder: v('--accent', '#6a5a9e'),
+      actorTextColor: v('--ink', '#17181a'),
+      signalColor: v('--muted', '#71767f'),
+      signalTextColor: v('--ink', '#17181a'),
+      labelBoxBkgColor: v('--paper-2', '#f5f5f3'),
+      labelBoxBorderColor: v('--rule', '#e7e7e3'),
+      labelTextColor: v('--ink', '#17181a'),
+      loopTextColor: v('--ink', '#17181a'),
+      altBackground: v('--paper', '#fbfbfa')
+    }
+  });
+  window.mermaid.run({ querySelector: '.mermaid' });
+})();
+</script>
       <a class="back" href="index.html">← 全部笔记</a>
     </article>
     <footer class="foot">
@@ -235,10 +329,10 @@ tcpdump arp</code></pre>
     </footer>
   </main>
 </div>
-<script src="../assets/js/main.js?v=4ffb4092"></script>
-<script src="../assets/js/weather.js?v=4ffb4092"></script>
-<script src="../assets/js/daynight.js?v=4ffb4092"></script>
-<script src="../assets/js/leaves.js?v=4ffb4092"></script>
+<script src="../assets/js/main.js?v=aef7e41c"></script>
+<script src="../assets/js/weather.js?v=aef7e41c"></script>
+<script src="../assets/js/daynight.js?v=aef7e41c"></script>
+<script src="../assets/js/leaves.js?v=aef7e41c"></script>
 <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>

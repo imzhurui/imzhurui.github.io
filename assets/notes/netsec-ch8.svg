@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="防火墙与数据包过滤示意" class="hero-art" role="img" viewBox="0 0 300 300">
+      <defs><linearGradient id="lg8" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="300"><stop offset="0" stop-color="#b45309"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>
+
+<g fill="none" stroke="url(#lg8)" stroke-width="2" opacity=".55">
+  <rect x="128" y="60" width="44" height="30" rx="3"/>
+  <rect x="128" y="112" width="44" height="120" rx="3"/>
+  <path d="M128 150 H172 M128 190 H172"/>
+  <path d="M150 112 V150 M150 150 V190 M150 190 V232"/>
+</g>
+<g fill="none" stroke="url(#lg8)" stroke-width="2">
+  <path d="M44 100 H232"/>
+  <path d="M44 176 H108"/>
+</g>
+<g fill="url(#lg8)">
+  <path d="M232 100 l-11 -6 v12 z"/>
+  <circle cx="36" cy="100" r="8"/>
+  <circle cx="36" cy="176" r="8"/>
+</g>
+<g fill="none" stroke="url(#lg8)" stroke-width="2.4">
+  <path d="M110 168 L126 184 M126 168 L110 184"/>
+</g>
+</svg>

@@ -11,7 +11,7 @@
 <meta property="og:description" content="邮件系统的四类代理与 SMTP/POP3/IMAP，垃圾邮件与钓鱼，SPF/DKIM/DMARC 与认证绕过。">
 <link rel="canonical" href="https://imzhurui.github.io/notes/netsec-ch7.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/css/style.css?v=4ffb4092">
+<link rel="stylesheet" href="../assets/css/style.css?v=aef7e41c">
 <script>
   (function () {
     try {
@@ -76,10 +76,13 @@
   </aside>
   <main class="main" id="main">
     <article>
-      <header class="article-header">
-        <p class="meta">2026 年 12 月 15 日 · 完成</p>
-        <h1>网络安全 第 7 章 · 邮件系统安全精讲</h1>
-        <p class="article-tags">网络安全</p>
+      <header class="article-header has-cover">
+        <div class="article-head-main">
+          <p class="meta">2026 年 12 月 15 日 · 完成</p>
+          <h1>网络安全 第 7 章 · 邮件系统安全精讲</h1>
+          <p class="article-tags">网络安全</p>
+        </div>
+        <figure class="note-cover"><img src="../assets/notes/netsec-ch7.svg" alt="" loading="lazy" decoding="async"></figure>
       </header>
       <div class="prose">
 <p>本文是《网络安全》课程的学习笔记，基于课堂讲授与课件整理，已删除课件原文图片；仅供学习参考。</p>
@@ -93,6 +96,14 @@
 <div class="table-wrap"><table><thead><tr><th>代理</th><th>全称</th><th>职责</th></tr></thead><tbody><tr><td>MUA</td><td>邮件用户代理</td><td>编写、发送、接收和管理电子邮件，就是用户直接打交道的客户端</td></tr><tr><td>MSA</td><td>邮件提交代理</td><td>接收用户提交的邮件，并将其投递到 MTA</td></tr><tr><td>MTA</td><td>邮件传输代理</td><td>负责与其他 MTA 之间完成邮件的投递和接收</td></tr><tr><td>MDA</td><td>邮件投递代理</td><td>将 MTA 收到的邮件放置到用户的邮箱中</td></tr></tbody></table></div>
 <p>理解这四个角色是后面一切的基础。<strong>身份问题之所以复杂，正是因为一封邮件会跨越多个代理，每个代理看到的“发件人”可能不是同一个字段</strong>—— envelope 里的 Mail From、邮件头的 From、显示名称，在不同环节被不同组件读取，这正是后面认证绕过的根源。</p>
 <blockquote><p>✍️ 四类代理：<strong>MUA 编写收发、MSA 接收提交、MTA 之间投递、MDA 放入邮箱</strong>。身份问题复杂，正因一封邮件跨多代理、各代理看到的发件人字段可能不同。</p></blockquote>
+<div class="mermaid">
+flowchart LR
+A[发件人 MUA] --&gt;|提交| B[MSA]
+B --&gt;|投递| C[发件方 MTA]
+C --&gt;|SMTP 中继| D[收件方 MTA]
+D --&gt;|投递| E[MDA]
+E --&gt;|取回| F[收件人 MUA]
+</div>
 <h3>二、SMTP：最基础的邮件投递协议</h3>
 <p>简单邮件传输协议（Simple Mail Transfer Protocol, SMTP）是最常用的电子邮件投递协议，也是整个邮件系统的基础框架协议。它的特点是：</p>
 <ul><li><strong>面向连接、基于文本</strong>：命令和响应都是可读的 ASCII 文本，便于调试，但也容易被伪造。</li><li><strong>运行在 TCP 之上</strong>，标准端口是 <strong>25</strong>。出于安全考虑，25 端口常被禁用，实际通信中还常用 <strong>587、465、2525</strong> 等端口。</li><li>采用<strong>客户端—服务器</strong>的推模式：发件方 MTA 作为客户端，主动把邮件推给收件方 MTA。</li></ul>
@@ -100,6 +111,20 @@
 <h3>三、SMTP 通信的三个阶段</h3>
 <p>发件人的 MTA（mx.a.com）要把一封来自 alice@a.com、收件人为 bob@b.com 的邮件送到收件人的 MTA（mx.b.com），整个过程分三个阶段：</p>
 <ul><li><strong>连接建立阶段</strong>：TCP 连接建立后，收件方 MTA 发出 <code>220 Service ready</code> 指示客户端开始 SMTP 会话；发件方 MTA 发送 <code>HELO</code> 命令并附上自己的主机名来标识身份。</li><li><strong>邮件发送阶段</strong>：发件方先用 <code>Mail From</code> 传递发件人地址，用 <code>Rcpt To</code> 告知收件人地址，然后发出 <code>DATA</code> 命令传递邮件正文。</li><li><strong>连接释放阶段</strong>：所有内容发送完毕后，发件方发出 <code>QUIT</code> 命令表示退出，收件方回复后关闭连接。</li></ul>
+<div class="mermaid">
+sequenceDiagram
+participant C as 发件方 MTA
+participant S as 收件方 MTA
+S--&gt;&gt;C: 220 Service ready
+C-&gt;&gt;S: HELO mx.a.com
+S--&gt;&gt;C: 250 OK
+C-&gt;&gt;S: MAIL FROM:&lt;alice@a.com&gt;
+C-&gt;&gt;S: RCPT TO:&lt;bob@b.com&gt;
+C-&gt;&gt;S: DATA
+C-&gt;&gt;S: 邮件正文 .
+S--&gt;&gt;C: 250 已接收
+C-&gt;&gt;S: QUIT
+</div>
 <p>要注意：<strong>Mail From（信封发件人）和邮件头里的 From 是两个不同的东西</strong>。SMTP 会话里协商的是 Mail From，而最终显示在收件人客户端的是 From。这个差异是后面所有身份假冒攻击的关键切口。</p>
 <blockquote><p>✍️ 三阶段=<strong>连接建立（220/HELO）→ 邮件发送（Mail From/Rcpt To/DATA）→ 释放（QUIT）</strong>。<strong>Mail From ≠ From</strong>，这个差异是身份假冒的关键切口。</p></blockquote>
 <h3>四、SMTP 响应码与增强状态码</h3>
@@ -123,6 +148,13 @@
 <h3>七、MIME：让邮件能传附件和多媒体</h3>
 <p>MIME（Multipurpose Internet Mail Extensions，多用途互联网邮件扩展）用于在互联网上传输多媒体和文本信息。它扩展了电子邮件标准的能力，允许在邮件中发送非文本附件，如图片、视频、音频及其他文件格式。</p>
 <p>MIME 的基本思路是：把二进制文件用编码方式转成可传输文本，附上描述其类型的头字段，收件端再解码还原。</p>
+<div class="mermaid">
+flowchart LR
+A[二进制文件] --&gt;|Encode| B[MIME 编码]
+B --&gt;|加 MIME Headers| C[邮件对象]
+C --&gt;|传输| D[收件端]
+D --&gt;|Decode| E[还原二进制文件]
+</div>
 <p>关键的 MIME 头字段：</p>
 <blockquote><p>✍️ MIME 让邮件能传附件和多媒体：把二进制编码成文本再传。<strong>MIME-Version、Content-Type、Content-Transfer-Encoding</strong> 是关键头；类型有 Text（Plain/Html）与 Multipart（Mixed/Alternative/Digest 等）。</p></blockquote>
 <div class="table-wrap"><table><thead><tr><th>字段</th><th>作用</th></tr></thead><tbody><tr><td>MIME-Version</td><td>表明是 MIME 消息，当前版本 1.1</td></tr><tr><td>Content-Type</td><td>指示消息中包含的内容类型</td></tr><tr><td>Content-Transfer-Encoding</td><td>指示内容采用的编码方式</td></tr><tr><td>Content-Id</td><td>多消息时的可选标识符</td></tr><tr><td>Content-Description</td><td>对象内容的可选描述</td></tr><tr><td>Content-Disposition</td><td>可选的展示方式描述</td></tr></tbody></table></div>
@@ -164,6 +196,18 @@
 <p>Rootkit 按所处层次分为用户态与内核态，隐藏技术也随之不同：</p>
 <blockquote><p>✍️ 隐藏技术：用户态=<strong>二进制替换、内存修改、IAT Hooking</strong>；内核态=<strong>Kernel Hooking、驱动替换、DKOM（直接改内核对象）、IRP Hooking、过滤驱动</strong>。DKOM 不依赖 Hook，直接改内核数据结构隐藏进程。</p></blockquote>
 <ul><li><strong>用户态隐藏</strong>：二进制替换（修改 Exe/Dll）、内存中二进制修改（如 He4Hook）、用户态 Hooking（如 Hacker Defender 的 <strong>IAT hooking</strong>，即修改导入地址表）。</li><li><strong>内核态隐藏</strong>：</li><li>Kernel Hooking（如 NtRootkit）</li><li>驱动替换（如用 ntfss.sys 替换 ntfs.sys）</li><li><strong>DKOM（Direct Kernel Object Manipulation，直接内核对象操作）</strong>，如 Fu、FuTo——直接修改内核数据结构来隐藏进程，不依赖 Hook。</li><li><strong>IRP Hooking</strong>：修改 IRP 分派表（如 He4Hook），拦截 I/O 请求包。</li><li><strong>过滤驱动（Filter Drivers）</strong>：微软官方方式，包括文件系统过滤、卷过滤、磁盘过滤、总线过滤等类型。</li></ul>
+<div class="mermaid">
+flowchart TD
+R[Rootkit 隐藏技术] --&gt; U[用户态 Ring3]
+R --&gt; K[内核态 Ring0]
+U --&gt; U1[二进制替换/内存修改]
+U --&gt; U2[IAT Hooking]
+K --&gt; K1[Kernel Hooking]
+K --&gt; K2[驱动替换]
+K --&gt; K3[DKOM 直接内核对象操作]
+K --&gt; K4[IRP Hooking]
+K --&gt; K5[过滤驱动 Filter Drivers]
+</div>
 <h3>十四、蠕虫：自我传播的独立代码</h3>
 <p><strong>蠕虫</strong>与病毒有本质区别：它<strong>不需要宿主程序</strong>，能向其他机器传播自己的完整运行版本，并携带执行隐藏任务的有效载荷，如后门、垃圾邮件中继、DDoS 代理等。</p>
 <p>蠕虫的传播遵循固定链条：<strong>Probing（探测）→ Exploitation（利用）→ Replication（复制）→ Payload（载荷）</strong>。</p>
@@ -181,6 +225,14 @@
 <div class="table-wrap"><table><thead><tr><th>机制</th><th>全称</th><th>核心作用</th></tr></thead><tbody><tr><td>SPF</td><td>发件人策略框架</td><td>验证<strong>发件服务器 IP</strong> 是否被授权代表该域名发信</td></tr><tr><td>DKIM</td><td>域名密钥识别邮件</td><td>用<strong>数字签名</strong>验证邮件完整性并证明发件域</td></tr><tr><td>DMARC</td><td>基于域的消息认证、报告和一致性</td><td>把 From 中的身份与 SPF/DKIM 结果<strong>对齐</strong>，并指示失败时的处理</td></tr></tbody></table></div>
 <p>三者层层递进：SPF 查 IP，DKIM 查签名，DMARC 把两者与用户看到的 From 绑定并给出处置策略。但正如后面要讲的，<strong>木桶效应</strong>使这条认证链仍存在薄弱点。</p>
 <blockquote><p>✍️ 三层认证：<strong>SPF 查发件服务器 IP 是否授权、DKIM 用数字签名验证完整性、DMARC 把 From 与认证结果对齐并给处置策略</strong>。层层递进，但仍受木桶效应制约。</p></blockquote>
+<div class="mermaid">
+flowchart LR
+A[收到邮件] --&gt; B{SPF: IP 是否被授权?}
+A --&gt; C{DKIM: 签名是否有效?}
+B --&gt; D[DMARC: From 与认证身份是否对齐?]
+C --&gt; D
+D --&gt; E[按 p 策略: 接收/隔离/拒绝]
+</div>
 <h3>十七、SPF：用 DNS 声明合法发件服务器</h3>
 <p>SPF 通过 SPF 记录指明哪些服务器被允许代表某域名发送电子邮件。要点：</p>
 <ul><li>SPF 记录以 <strong>DNS TXT 记录</strong>形式发布，任何人都能通过 DNS 查询。</li><li><strong>一个域名只能发布一条 SPF 记录</strong>。</li><li>记录通常以 <code>v=spf1</code> 开始，表示版本号。</li><li>记录由一串文本组成，分两类：<strong>匹配机制（mechanisms）</strong>和<strong>限定词（qualifier）</strong>。</li></ul>
@@ -246,6 +298,49 @@
 <h3>自测（会背就打钩）</h3>
 <ul><li>四类代理职责，SMTP 三阶段与 Mail From/From 区别</li><li>POP3 与 IMAP4 的端口、离线/在线差异</li><li>病毒/木马/Rootkit/蠕虫/僵尸网络的区别</li><li>SPF 匹配机制与限定词、DKIM 标签、DMARC 标签</li><li>木桶效应与身份假冒成功的两个条件</li><li>三类 MTA 攻击场景，转发为什么最危险</li><li>四种标识符不一致攻击与验证结果注入原理</li></ul>
       </div>
+      <script src="../assets/js/mermaid.min.js"></script>
+<script>
+(function () {
+  if (!window.mermaid) return;
+  var cs = getComputedStyle(document.documentElement);
+  var v = function (n, d) { var x = cs.getPropertyValue(n).trim(); return x || d; };
+  window.mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'loose',
+    theme: 'base',
+    fontFamily: v('--font', 'sans-serif'),
+    themeVariables: {
+      primaryColor: v('--paper-2', '#f5f5f3'),
+      primaryTextColor: v('--ink', '#17181a'),
+      primaryBorderColor: v('--accent', '#6a5a9e'),
+      mainBkg: v('--paper-2', '#f5f5f3'),
+      nodeBorder: v('--accent', '#6a5a9e'),
+      textColor: v('--ink', '#17181a'),
+      titleColor: v('--ink', '#17181a'),
+      lineColor: v('--muted', '#71767f'),
+      secondaryColor: v('--paper-2', '#f5f5f3'),
+      tertiaryColor: v('--paper-2', '#f5f5f3'),
+      clusterBkg: v('--paper-2', '#f5f5f3'),
+      clusterBorder: v('--rule', '#e7e7e3'),
+      edgeLabelBackground: v('--paper', '#fbfbfa'),
+      noteBkgColor: v('--paper-2', '#f5f5f3'),
+      noteTextColor: v('--ink', '#17181a'),
+      noteBorderColor: v('--rule', '#e7e7e3'),
+      actorBkg: v('--paper-2', '#f5f5f3'),
+      actorBorder: v('--accent', '#6a5a9e'),
+      actorTextColor: v('--ink', '#17181a'),
+      signalColor: v('--muted', '#71767f'),
+      signalTextColor: v('--ink', '#17181a'),
+      labelBoxBkgColor: v('--paper-2', '#f5f5f3'),
+      labelBoxBorderColor: v('--rule', '#e7e7e3'),
+      labelTextColor: v('--ink', '#17181a'),
+      loopTextColor: v('--ink', '#17181a'),
+      altBackground: v('--paper', '#fbfbfa')
+    }
+  });
+  window.mermaid.run({ querySelector: '.mermaid' });
+})();
+</script>
       <a class="back" href="index.html">← 全部笔记</a>
     </article>
     <footer class="foot">
@@ -254,10 +349,10 @@
     </footer>
   </main>
 </div>
-<script src="../assets/js/main.js?v=4ffb4092"></script>
-<script src="../assets/js/weather.js?v=4ffb4092"></script>
-<script src="../assets/js/daynight.js?v=4ffb4092"></script>
-<script src="../assets/js/leaves.js?v=4ffb4092"></script>
+<script src="../assets/js/main.js?v=aef7e41c"></script>
+<script src="../assets/js/weather.js?v=aef7e41c"></script>
+<script src="../assets/js/daynight.js?v=aef7e41c"></script>
+<script src="../assets/js/leaves.js?v=aef7e41c"></script>
 <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </body>
 </html>

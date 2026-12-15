@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="邮件投递链路与信封示意" class="hero-art" role="img" viewBox="0 0 300 300">
+      <defs><linearGradient id="lg7" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="300"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs>
+
+<g fill="none" stroke="url(#lg7)" stroke-width="2" opacity=".55">
+  <path d="M60 70 H240"/>
+</g>
+<g fill="none" stroke="url(#lg7)" stroke-width="2">
+  <path d="M76 70 H104 M130 70 H158 M184 70 H212"/>
+</g>
+<g fill="url(#lg7)">
+  <circle cx="60" cy="70" r="9"/><circle cx="117" cy="70" r="9"/><circle cx="171" cy="70" r="9"/><circle cx="228" cy="70" r="9"/>
+</g>
+<g fill="none" stroke="url(#lg7)" stroke-width="2" opacity=".55">
+  <rect x="58" y="122" width="184" height="124" rx="10"/>
+  <path d="M58 128 L150 196 L242 128"/>
+</g>
+<g fill="none" stroke="url(#lg7)" stroke-width="1.5" opacity=".4">
+  <path d="M70 238 L110 196 M230 238 L190 196"/>
+</g>
+<circle cx="150" cy="70" r="18" fill="none" stroke="url(#lg7)" stroke-width="1.5" opacity=".5"/>
+</svg>

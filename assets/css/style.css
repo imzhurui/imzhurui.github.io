@@ -941,6 +941,58 @@ a {
   color: var(--muted);
 }
 
+/* ---------------- 笔记封面与图表 ---------------- */
+
+.article-header.has-cover {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.article-header.has-cover .article-head-main { min-width: 0; flex: 1 1 auto; }
+.note-cover {
+  margin: 0;
+  flex: 0 0 132px;
+  width: 132px;
+}
+.note-cover img { width: 100%; height: auto; display: block; }
+
+@media (max-width: 640px) {
+  .article-header.has-cover { flex-direction: column-reverse; align-items: flex-start; gap: 0.6rem; }
+  .note-cover { width: 88px; flex-basis: auto; }
+}
+
+.prose .mermaid {
+  margin: 1.9rem 0;
+  padding: 1.1rem 1rem;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+  text-align: center;
+  font-family: var(--font);
+}
+.prose .mermaid svg { max-width: 100%; height: auto; }
+.prose .mermaid:not([data-processed]) {
+  white-space: pre;
+  text-align: left;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.post.has-cover { grid-template-columns: 6.2rem minmax(0, 1fr) 56px; }
+.post-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  display: block;
+  margin-top: 0.2rem;
+  opacity: 0.9;
+  transition: opacity 0.2s ease;
+}
+.post:hover .post-thumb { opacity: 1; }
+
 .empty {
   margin: 1.4rem 0 0;
   font-size: 15px;

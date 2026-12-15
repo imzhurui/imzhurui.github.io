@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="浏览器与同源边界示意" class="hero-art" role="img" viewBox="0 0 300 300">
+      <defs><linearGradient id="lg6" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="300"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+
+<g fill="none" stroke="url(#lg6)" stroke-width="2" opacity=".55">
+  <rect x="40" y="66" width="220" height="168" rx="12"/>
+  <path d="M40 98 H260"/>
+  <circle cx="60" cy="82" r="3"/><circle cx="74" cy="82" r="3"/><circle cx="88" cy="82" r="3"/>
+  <path d="M150 98 V234" stroke-dasharray="6 6"/>
+  <rect x="62" y="118" width="66" height="72" rx="6"/>
+  <rect x="172" y="118" width="66" height="72" rx="6"/>
+</g>
+<g fill="url(#lg6)" opacity=".85">
+  <circle cx="95" cy="154" r="7"/><circle cx="205" cy="154" r="7"/>
+</g>
+<g fill="none" stroke="url(#lg6)" stroke-width="2">
+  <path d="M134 154 L160 154"/>
+  <path d="M150 142 L150 166"/>
+</g>
+<circle cx="150" cy="154" fill="none" r="15" stroke="url(#lg6)" stroke-width="1.5" opacity=".6"/>
+<g fill="url(#lg6)">
+  <circle cx="150" cy="250" r="5"/>
+</g>
+</svg>
