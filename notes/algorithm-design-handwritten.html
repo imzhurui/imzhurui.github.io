@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>算法设计与分析手写笔记（50 页） · 祝蕊</title>
-<meta name="description" content="交换论证、Master 定理、分治与 FFT、贪心、动态规划、回溯、分支限界、NP 复杂度与随机算法——50 页课堂推导，扫描原样保留。">
+<title>算法设计与分析手写笔记（54 页） · 祝蕊</title>
+<meta name="description" content="交换论证、分治、贪心、Huffman 与最小生成树、动态规划、回溯、分支限界、NP 复杂度与随机算法——54 页课堂推导，按 Lec 分章，扫描原样保留。">
 <meta name="theme-color" content="#fbfbfa">
 <meta property="og:type" content="website">
-<meta property="og:title" content="算法设计与分析手写笔记（50 页） · 祝蕊">
-<meta property="og:description" content="交换论证、Master 定理、分治与 FFT、贪心、动态规划、回溯、分支限界、NP 复杂度与随机算法——50 页课堂推导，扫描原样保留。">
+<meta property="og:title" content="算法设计与分析手写笔记（54 页） · 祝蕊">
+<meta property="og:description" content="交换论证、分治、贪心、Huffman 与最小生成树、动态规划、回溯、分支限界、NP 复杂度与随机算法——54 页课堂推导，按 Lec 分章，扫描原样保留。">
 <link rel="canonical" href="https://imzhurui.github.io/notes/algorithm-design-handwritten.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/css/style.css?v=661e4a6b">
@@ -79,24 +79,28 @@
       <header class="article-header">
         <div class="article-head-main">
           <p class="meta">2026 年 12 月 24 日 · 完成</p>
-          <h1>算法设计与分析手写笔记（50 页）</h1>
+          <h1>算法设计与分析手写笔记（54 页）</h1>
           <p class="article-tags">手写笔记 · 算法设计与分析</p>
         </div>
         
       </header>
       <div class="prose">
-<blockquote><p>2026 年秋，算法设计与分析课上的手写推导，从 11 月 29 日的 Lec 1 到 12 月 22 日的考前回顾，一共 50 页。没有重打，扫描件原样放着——笔迹本身也是记录的一部分。</p></blockquote>
-<p>前 23 页从 stars and bars 与 SPT 的交换论证起步，接着是平均情况分析、渐近记号、递归式与 Master 定理；分治部分写到快速排序、Quickselect、最大最小值、Karatsuba、Strassen 和 FFT；随后是贪心：区间调度、最优装载、EDF 与分数背包的证明。</p>
-<p>后 27 页从 12 月 17 日的 Lec 8 开始：动态规划（DAG 最短路、Floyd、LIS、最大子段和、图像压缩、矩阵链、最优 BST、背包、LCS、编辑距离）、回溯、分支限界、NP 复杂度与随机算法，最后用两页回看考点。</p>
+<blockquote><p>2026 年秋，算法设计与分析课上的手写推导，从 11 月 29 日的 Lec 1 到 12 月 22 日的考前回顾，一共 54 页。没有重打，扫描件原样放着——笔迹本身也是记录的一部分。</p></blockquote>
+<p>按 Lec 分章：前 23 页从 stars and bars 与 SPT 的交换论证起步，接着是平均情况分析、渐近记号和递归式与 Master 定理；分治部分写到快速排序、Quickselect、最大最小值、Karatsuba、Strassen 和 FFT；随后是贪心：区间调度、最优装载、EDF 与分数背包的证明。</p>
+<p>中间补上的 Lec 7 是 Huffman 编码、Dijkstra 与最小生成树（Cut Property、Kruskal、Prim）。之后 27 页从 Lec 8 的动态规划开始，经过回溯、分支限界、NP 复杂度与随机算法，最后用两页回看考点。</p>
 <p>图可以点开单独看。</p>
+<h2>Lec 1 · 计数与交换论证</h2>
 <figure><a href="/assets/notes/algorithms/01.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/01.jpg" alt="Lec 1（11/29）：stars and bars 计数与 SPT 的交换论证" loading="lazy" decoding="async"></a><figcaption>Lec 1（11/29）：stars and bars 计数与 SPT 的交换论证</figcaption></figure>
+<h2>Lec 2 · 平均情况、追踪与渐近记号</h2>
 <figure><a href="/assets/notes/algorithms/02.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/02.jpg" alt="Lec 2（11/30）：顺序搜索平均分析、GCD 追踪、插入排序与 Horner 展开" loading="lazy" decoding="async"></a><figcaption>Lec 2（11/30）：顺序搜索平均分析、GCD 追踪、插入排序与 Horner 展开</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/03.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/03.jpg" alt="Horner 迭代表、n²+n=O(n³) 的定义证明与渐近记号对照" loading="lazy" decoding="async"></a><figcaption>Horner 迭代表、n²+n=O(n³) 的定义证明与渐近记号对照</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/04.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/04.jpg" alt="极限定义推出夹逼定义、输入规模的两种量法与增长率排序" loading="lazy" decoding="async"></a><figcaption>极限定义推出夹逼定义、输入规模的两种量法与增长率排序</figcaption></figure>
+<h2>Lec 3 · 求和、递归式与 Master 定理</h2>
 <figure><a href="/assets/notes/algorithms/05.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/05.jpg" alt="等比数列求和、调和级数积分夹逼、精确求和与二分平均复杂度" loading="lazy" decoding="async"></a><figcaption>等比数列求和、调和级数积分夹逼、精确求和与二分平均复杂度</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/06.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/06.jpg" alt="二分查找平均复杂度、汉诺塔迭代与插入排序最坏情况" loading="lazy" decoding="async"></a><figcaption>二分查找平均复杂度、汉诺塔迭代与插入排序最坏情况</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/07.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/07.jpg" alt="递归式的归纳验证、归并排序代入法与快速排序相减技巧" loading="lazy" decoding="async"></a><figcaption>递归式的归纳验证、归并排序代入法与快速排序相减技巧</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/08.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/08.jpg" alt="快速排序期望复杂度、平衡与非平衡递归树、Master 定理" loading="lazy" decoding="async"></a><figcaption>快速排序期望复杂度、平衡与非平衡递归树、Master 定理</figcaption></figure>
+<h2>Lec 4 · 分治与递归树</h2>
 <figure><a href="/assets/notes/algorithms/09.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/09.jpg" alt="Lec 4（12/3）：两类递归式对照、汉诺塔与分治递归树" loading="lazy" decoding="async"></a><figcaption>Lec 4（12/3）：两类递归式对照、汉诺塔与分治递归树</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/10.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/10.jpg" alt="归并排序的 Master 定理应用与快速排序手动分区示例" loading="lazy" decoding="async"></a><figcaption>归并排序的 Master 定理应用与快速排序手动分区示例</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/11.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/11.jpg" alt="快速排序分区收尾、最坏情况、1:9 划分与分治配对淘汰" loading="lazy" decoding="async"></a><figcaption>快速排序分区收尾、最坏情况、1:9 划分与分治配对淘汰</figcaption></figure>
@@ -105,38 +109,53 @@
 <figure><a href="/assets/notes/algorithms/14.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/14.jpg" alt="锦标赛法复杂度与 Quickselect 最坏情况" loading="lazy" decoding="async"></a><figcaption>锦标赛法复杂度与 Quickselect 最坏情况</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/15.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/15.jpg" alt="Quickselect 最坏情况的递归树与组大小的分水岭" loading="lazy" decoding="async"></a><figcaption>Quickselect 最坏情况的递归树与组大小的分水岭</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/16.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/16.jpg" alt="组大小 t 的权衡、几何级数收敛条件与最优管线设计中位数" loading="lazy" decoding="async"></a><figcaption>组大小 t 的权衡、几何级数收敛条件与最优管线设计中位数</figcaption></figure>
+<h2>Lec 5 · Karatsuba、Strassen 与 FFT</h2>
 <figure><a href="/assets/notes/algorithms/17.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/17.jpg" alt="Lec 5（12/15）：相同子问题与 Karatsuba 乘法" loading="lazy" decoding="async"></a><figcaption>Lec 5（12/15）：相同子问题与 Karatsuba 乘法</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/18.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/18.jpg" alt="Strassen 矩阵乘法与 FFT 的系数/点值表示" loading="lazy" decoding="async"></a><figcaption>Strassen 矩阵乘法与 FFT 的系数/点值表示</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/19.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/19.jpg" alt="单位根性质、正向/逆向 FFT 与多项式乘法" loading="lazy" decoding="async"></a><figcaption>单位根性质、正向/逆向 FFT 与多项式乘法</figcaption></figure>
+<h2>Lec 6 · 贪心：区间调度、EDF 与分数背包</h2>
 <figure><a href="/assets/notes/algorithms/20.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/20.jpg" alt="Lec 6（12/16）：贪心算法、找零反例与区间调度的交换论证" loading="lazy" decoding="async"></a><figcaption>Lec 6（12/16）：贪心算法、找零反例与区间调度的交换论证</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/21.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/21.jpg" alt="区间调度归纳证明、最优装载与 0-1 背包特例" loading="lazy" decoding="async"></a><figcaption>区间调度归纳证明、最优装载与 0-1 背包特例</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/22.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/22.jpg" alt="最优装载归纳收尾、单机 EDF 调度与最大延迟" loading="lazy" decoding="async"></a><figcaption>最优装载归纳收尾、单机 EDF 调度与最大延迟</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/23.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/23.jpg" alt="EDF 交换论证收尾与分数背包的正确性证明" loading="lazy" decoding="async"></a><figcaption>EDF 交换论证收尾与分数背包的正确性证明</figcaption></figure>
+<h2>Lec 7 · Huffman、Dijkstra 与最小生成树</h2>
+<figure><a href="/assets/notes/algorithms/lec7-01.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/lec7-01.jpg" alt="Lec 7：Huffman 编码、前缀码与最优性证明" loading="lazy" decoding="async"></a><figcaption>Lec 7：Huffman 编码、前缀码与最优性证明</figcaption></figure>
+<figure><a href="/assets/notes/algorithms/lec7-02.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/lec7-02.jpg" alt="单源最短路 Dijkstra、松弛与正确性证明" loading="lazy" decoding="async"></a><figcaption>单源最短路 Dijkstra、松弛与正确性证明</figcaption></figure>
+<figure><a href="/assets/notes/algorithms/lec7-03.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/lec7-03.jpg" alt="Lec 7（12/17）：最小生成树、Cut Property 与 Kruskal" loading="lazy" decoding="async"></a><figcaption>Lec 7（12/17）：最小生成树、Cut Property 与 Kruskal</figcaption></figure>
+<figure><a href="/assets/notes/algorithms/lec7-04.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/lec7-04.jpg" alt="Prim 算法、正确性与 Dijkstra 的对比" loading="lazy" decoding="async"></a><figcaption>Prim 算法、正确性与 Dijkstra 的对比</figcaption></figure>
+<h2>Lec 8 · 动态规划基础</h2>
 <figure><a href="/assets/notes/algorithms/24.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/24.jpg" alt="Lec 8（12/17）：动态规划入门、DAG 最短路与 Floyd-Warshall" loading="lazy" decoding="async"></a><figcaption>Lec 8（12/17）：动态规划入门、DAG 最短路与 Floyd-Warshall</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/25.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/25.jpg" alt="Floyd-Warshall 的状态与循环顺序、最长递增子序列" loading="lazy" decoding="async"></a><figcaption>Floyd-Warshall 的状态与循环顺序、最长递增子序列</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/26.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/26.jpg" alt="LIS 复杂度、最大子段和与图像压缩（按段位宽）" loading="lazy" decoding="async"></a><figcaption>LIS 复杂度、最大子段和与图像压缩（按段位宽）</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/27.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/27.jpg" alt="图像压缩 DP、回溯分段与例子" loading="lazy" decoding="async"></a><figcaption>图像压缩 DP、回溯分段与例子</figcaption></figure>
+<h2>Lec 9 · 矩阵链乘法与最优二叉搜索树</h2>
 <figure><a href="/assets/notes/algorithms/28.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/28.jpg" alt="Lec 9（12/18）：矩阵链乘法的括号化与 DP 状态" loading="lazy" decoding="async"></a><figcaption>Lec 9（12/18）：矩阵链乘法的括号化与 DP 状态</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/29.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/29.jpg" alt="最优二叉搜索树（OBST）的期望代价与 DP" loading="lazy" decoding="async"></a><figcaption>最优二叉搜索树（OBST）的期望代价与 DP</figcaption></figure>
+<h2>Lec 10 · 背包、LCS 与编辑距离</h2>
 <figure><a href="/assets/notes/algorithms/30.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/30.jpg" alt="Lec 10：完全背包与 0-1 背包的二维状态" loading="lazy" decoding="async"></a><figcaption>Lec 10：完全背包与 0-1 背包的二维状态</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/31.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/31.jpg" alt="背包复杂度、LCS 与编辑距离的状态定义" loading="lazy" decoding="async"></a><figcaption>背包复杂度、LCS 与编辑距离的状态定义</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/32.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/32.jpg" alt="编辑距离 DP、cat→cut 例与子问题形态分类" loading="lazy" decoding="async"></a><figcaption>编辑距离 DP、cat→cut 例与子问题形态分类</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/33.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/33.jpg" alt="DP 复杂度归纳与贪心/DP 对照" loading="lazy" decoding="async"></a><figcaption>DP 复杂度归纳与贪心/DP 对照</figcaption></figure>
+<h2>Lec 11 · 回溯：多米诺性质、装载与图着色</h2>
 <figure><a href="/assets/notes/algorithms/34.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/34.jpg" alt="Lec 11（12/19）：回溯框架、多米诺性质与剪枝" loading="lazy" decoding="async"></a><figcaption>Lec 11（12/19）：回溯框架、多米诺性质与剪枝</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/35.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/35.jpg" alt="0-1 背包回溯、两船装载问题与图着色" loading="lazy" decoding="async"></a><figcaption>0-1 背包回溯、两船装载问题与图着色</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/36.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/36.jpg" alt="图着色剪枝、会议室安排建模与搜索树规模估计" loading="lazy" decoding="async"></a><figcaption>图着色剪枝、会议室安排建模与搜索树规模估计</figcaption></figure>
+<h2>Lec 12 · 分支限界：背包、最大团与 TSP</h2>
 <figure><a href="/assets/notes/algorithms/37.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/37.jpg" alt="Lec 12：分支限界、上下界与剪枝规则" loading="lazy" decoding="async"></a><figcaption>Lec 12：分支限界、上下界与剪枝规则</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/38.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/38.jpg" alt="0-1 背包的分支限界上界与最大团定义" loading="lazy" decoding="async"></a><figcaption>0-1 背包的分支限界上界与最大团定义</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/39.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/39.jpg" alt="最大团、独立集与 TSP 的分支限界状态" loading="lazy" decoding="async"></a><figcaption>最大团、独立集与 TSP 的分支限界状态</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/40.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/40.jpg" alt="TSP 分支限界的下界与最短路" loading="lazy" decoding="async"></a><figcaption>TSP 分支限界的下界与最短路</figcaption></figure>
+<h2>Lec 13 · NP 复杂度与概率类</h2>
 <figure><a href="/assets/notes/algorithms/41.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/41.jpg" alt="Lec 13（12/20）：判定问题、图灵机与时间复杂度" loading="lazy" decoding="async"></a><figcaption>Lec 13（12/20）：判定问题、图灵机与时间复杂度</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/42.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/42.jpg" alt="P 与 NP、多项式归约、NP-hard 与 NPC" loading="lazy" decoding="async"></a><figcaption>P 与 NP、多项式归约、NP-hard 与 NPC</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/43.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/43.jpg" alt="NPC 证明方法、Cook-Levin 定理、co-NP 与 BPP" loading="lazy" decoding="async"></a><figcaption>NPC 证明方法、Cook-Levin 定理、co-NP 与 BPP</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/44.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/44.jpg" alt="概率复杂度类、PSPACE、判定与搜索、密码学" loading="lazy" decoding="async"></a><figcaption>概率复杂度类、PSPACE、判定与搜索、密码学</figcaption></figure>
+<h2>Lec 14 · 随机算法：哈希、Miller-Rabin 与检测</h2>
 <figure><a href="/assets/notes/algorithms/45.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/45.jpg" alt="Lec 14（12/21）：概率基本公式、期望、集卡问题、Markov 与 Chernoff 界" loading="lazy" decoding="async"></a><figcaption>Lec 14（12/21）：概率基本公式、期望、集卡问题、Markov 与 Chernoff 界</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/46.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/46.jpg" alt="通用哈希族、随机快排与 Quickselect" loading="lazy" decoding="async"></a><figcaption>通用哈希族、随机快排与 Quickselect</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/47.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/47.jpg" alt="Miller-Rabin、Schwartz-Zippel、多项式恒等与矩阵乘积检测" loading="lazy" decoding="async"></a><figcaption>Miller-Rabin、Schwartz-Zippel、多项式恒等与矩阵乘积检测</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/48.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/48.jpg" alt="随机化算法分类：Monte Carlo 与 Las Vegas" loading="lazy" decoding="async"></a><figcaption>随机化算法分类：Monte Carlo 与 Las Vegas</figcaption></figure>
+<h2>考点回顾（12/22）</h2>
 <figure><a href="/assets/notes/algorithms/49.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/49.jpg" alt="考点回顾（12/22）：归并排序、Master 定理与递归式" loading="lazy" decoding="async"></a><figcaption>考点回顾（12/22）：归并排序、Master 定理与递归式</figcaption></figure>
 <figure><a href="/assets/notes/algorithms/50.jpg" target="_blank" rel="noopener"><img src="/assets/notes/algorithms/50.jpg" alt="考点回顾：常见递归式与最大连续子段和" loading="lazy" decoding="async"></a><figcaption>考点回顾：常见递归式与最大连续子段和</figcaption></figure>
       </div>
