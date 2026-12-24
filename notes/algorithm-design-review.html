@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>算法设计与分析 · 期末复习与考后复盘 · 祝蕊</title>
+<meta name="description" content="从渐近记号、主定理到分治、贪心、动态规划、搜索、复杂性与随机算法——按题型整理的期末复习笔记，附易错清单、真题回忆与考后记。">
+<meta name="theme-color" content="#fbfbfa">
+<meta property="og:type" content="website">
+<meta property="og:title" content="算法设计与分析 · 期末复习与考后复盘 · 祝蕊">
+<meta property="og:description" content="从渐近记号、主定理到分治、贪心、动态规划、搜索、复杂性与随机算法——按题型整理的期末复习笔记，附易错清单、真题回忆与考后记。">
+<link rel="canonical" href="https://imzhurui.github.io/notes/algorithm-design-review.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%236a5a9e'/%3E%3Ctext x='16' y='23' font-size='18' font-family='serif' fill='%23ffffff' text-anchor='middle'%3E%E7%A5%9D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/css/style.css?v=661e4a6b">
+<script>
+  (function () {
+    try {
+      var mo = new Date().getMonth() + 1;
+      var se = mo < 3 ? 'winter' : mo < 6 ? 'spring' : mo < 9 ? 'summer' : mo < 12 ? 'autumn' : 'winter';
+      var savedSe = localStorage.getItem('season');
+      if (savedSe && ['spring', 'summer', 'autumn', 'winter'].indexOf(savedSe) >= 0) se = savedSe;
+      document.documentElement.dataset.season = se;
+      var hh = new Date().getHours();
+      document.documentElement.dataset.phase =
+        (hh >= 6 && hh < 17) ? 'day' : (hh >= 17 && hh < 19) ? 'dusk' :
+        (hh >= 19 && hh < 23) ? 'night' : 'late';
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<canvas id="leaves" aria-hidden="true"></canvas>
+<div class="progress" aria-hidden="true"></div>
+<div class="timeveil" aria-hidden="true"></div>
+<div class="frame">
+  <aside class="side">
+    <div>
+      <p class="kicker">个人主页</p>
+      <p class="brand"><a href="../index.html">祝蕊</a></p>
+      <p class="role">山东大学 · 网络空间安全学院 · 密码科学与技术 2024 级</p>
+      <nav class="nav" aria-label="主导航">
+      <a href="../research.html"><span>01</span>研究</a>
+      <a href="../notes/index.html" aria-current="page"><span>02</span>笔记</a>
+      <a href="../reading.html"><span>03</span>在读</a>
+      <a href="../about.html"><span>04</span>关于</a>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <a href="mailto:1702732426@qq.com">1702732426@qq.com</a>
+      <a href="https://github.com/imzhurui" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button class="layers-toggle" type="button">氛围</button>
+      <div class="layers-panel" hidden>
+        <p class="layer-row"><span class="layer-key">季节</span>
+          <button class="opt" type="button" data-layer="season" data-value="spring">春</button>
+          <button class="opt" type="button" data-layer="season" data-value="summer">夏</button>
+          <button class="opt" type="button" data-layer="season" data-value="autumn">秋</button>
+          <button class="opt" type="button" data-layer="season" data-value="winter">冬</button>
+        </p>
+        <p class="layer-row"><span class="layer-key">昼夜</span>
+          <button class="opt" type="button" data-layer="phase" data-value="day">白天</button>
+          <button class="opt" type="button" data-layer="phase" data-value="dusk">黄昏</button>
+          <button class="opt" type="button" data-layer="phase" data-value="night">夜间</button>
+          <button class="opt" type="button" data-layer="phase" data-value="late">深夜</button>
+        </p>
+        <p class="layer-row"><span class="layer-key">天气</span>
+          <button class="opt" type="button" data-layer="weather" data-value="sunny">晴</button>
+          <button class="opt" type="button" data-layer="weather" data-value="cloudy">多云</button>
+          <button class="opt" type="button" data-layer="weather" data-value="overcast">阴</button>
+          <button class="opt" type="button" data-layer="weather" data-value="rain">雨</button>
+          <button class="opt" type="button" data-layer="weather" data-value="snow">雪</button>
+        </p>
+        <button class="layer-auto" type="button">回到自动</button>
+      </div>
+    </div>
+  </aside>
+  <main class="main" id="main">
+    <article>
+      <header class="article-header">
+        <div class="article-head-main">
+          <p class="meta">2026 年 12 月 24 日 · 完成</p>
+          <h1>算法设计与分析 · 期末复习与考后复盘</h1>
+          <p class="article-tags">复习笔记 · 算法设计与分析</p>
+        </div>
+        
+      </header>
+      <div class="prose">
+<blockquote><p>考后整理版。这份笔记记录这次复习的核心内容，并补上考纲相关的参考知识。重点不是背编程语言，而是把算法思想写成能执行、能分析、能证明的步骤。例题为复习示例，考题回忆不等同于正式原卷。</p></blockquote>
+<p>手写扫描件另见 <a href="algorithm-design-handwritten.html">算法设计与分析手写笔记（54 页）</a>。</p>
+<h2>0. 总目录与答题路线</h2>
+<div class="table-wrap"><table><thead><tr><th>题目关键词</th><th>优先联想到</th><th>核心动作</th></tr></thead><tbody><tr><td>递归求复杂度</td><td>主定理、递归树、迭代</td><td>比较各层工作量</td></tr><tr><td>逆序对、跨区间、最近点</td><td>分治</td><td>划分、求子解、合并</td></tr><tr><td>最多作业、最少完成时间</td><td>贪心</td><td>排序、选择、证明</td></tr><tr><td>最优子序列、编辑、背包、区间切分</td><td>动态规划</td><td>状态、转移、边界、结果</td></tr><tr><td>枚举所有排列、满足约束</td><td>回溯</td><td>选择、递归、撤销</td></tr><tr><td>搜索最优解、上下界</td><td>分支限界</td><td>估界、剪枝、更新最优</td></tr><tr><td>最短路、最小生成树</td><td>Dijkstra、Prim、Kruskal</td><td>更新距离/连树/合并集合</td></tr><tr><td>多项式、验证、归约</td><td>P、NP、NPC 等</td><td>验证器与归约方向</td></tr><tr><td>随机检验、素性检验</td><td>RP/coRP、Miller–Rabin、SZ、Freivalds</td><td>单次误差及重复</td></tr></tbody></table></div>
+<h3>考场伪代码五项自检：初、终、循、更、返</h3>
+<ol><li><strong>初始化</strong>：数组大小、初始值、计数器是否明确。最小值常用 ∞；最大非空子段不能初始化为 0。</li><li><strong>终止条件</strong>：递归最小规模；回溯完整解以后 return；循环不能越界。</li><li><strong>循环条件</strong>：范围、顺序、嵌套层数；双指针不等于双重 for。</li><li><strong>更新操作</strong>：更新谁？用哪一层状态？指针是否推进？回溯是否撤销？</li><li><strong>返回值</strong>：返回位置是否在循环外；需要返回长度、数值还是方案；分治需要给上层返回排序后的序列。</li></ol>
+<p>写不出代码时，可以采用中文 + 编程结构，例如“for 每个未访问的邻居 v：若新连接代价更小，则更新 key[v]”。不能省略实质性步骤。下文数组默认从 0 开始，若使用 1-based 会明确说明；除特殊情况外，输入规模为正。</p>
+<h2>1. 算法分析</h2>
+<h3>1.1 渐近记号与度量</h3>
+<ul><li>O(g(n))：渐近上界，存在 c&gt;0,n0，使 f(n)≤c g(n)（n≥n0）。</li><li>Ω(g(n))：渐近下界，存在 c&gt;0,n0，使 f(n)≥c g(n)。</li><li>Θ(g(n))：同时属于 O 和 Ω，量级相同。</li><li>o(g(n))：严格小阶；ω(g(n))：严格大阶。</li><li>最坏、最好、平均运行时间是对输入情形的度量；O、Ω、Θ 是增长阶关系，不能把 O 等同于最坏、Ω 等同于最好。</li><li>平均时间取决于输入分布；随机算法的期望时间还可对算法自身随机性取期望。</li><li>空间复杂度要说明是辅助空间还是包括输入/输出空间；递归栈也占空间。</li></ul>
+<p>常用增长阶（固定常数 k&gt;0、c&gt;1）：1 &lt; log n &lt; n^ε &lt; n &lt; n log n &lt; n² &lt; n³ &lt; c^n &lt; n!（这里 0&lt;ε&lt;1；一般任意固定多项式都慢于指数）。</p>
+<h3>1.2 主定理</h3>
+<p>对 T(n)=aT(n/b)+f(n)，a≥1、b&gt;1，先计算基准 h(n)=n^(log_b a)。</p>
+<div class="table-wrap"><table><thead><tr><th>情况</th><th>判别</th><th>结论</th></tr></thead><tbody><tr><td>1</td><td>f(n)=O(h(n)/n^ε)，ε&gt;0</td><td>Θ(h(n))</td></tr><tr><td>2</td><td>f(n)=Θ(h(n) log^k n)，k≥0</td><td>Θ(h(n) log^(k+1) n)</td></tr><tr><td>3</td><td>f(n)=Ω(h(n) n^ε)，ε&gt;0，且满足正则条件</td><td>Θ(f(n))</td></tr></tbody></table></div>
+<p>正则条件：存在固定常数 c&lt;1，使充分大 n 时 a f(n/b)≤c f(n)。直觉是往下一层，总工作量按比例缩小，根层主导。第一种是叶层主导，第三种是根层主导。不能只看 f 比基准“大一点”就套第三种。</p>
+<p>例题：</p>
+<ul><li>2T(n/2)+n^(3/2)：基准 n，第三种；比例 2(n/2)^(3/2)/n^(3/2)=1/√2&lt;1，故 Θ(n^(3/2))。</li><li>2T(n/2)+n log n：第二种扩展形式 k=1，Θ(n log² n)。</li><li>2T(n/2)+n：Θ(n log n)。</li><li>4T(n/2)+n：第一种，Θ(n²)。</li><li>2T(n-1)+Θ(n)：不符合主定理，迭代为 Θ(2^n)（常数正边界）。</li></ul>
+<h3>1.3 迭代、递归树</h3>
+<p>例：T(n)=T(n-a)+T(a)+cn，a、c 为固定正数（a 为正整数）。 以 n≤a 为递归边界，展开 k=⌊(n-1)/a⌋ 次： T(n)=T(n-ka)+kT(a)+c[kn-a k(k-1)/2]。 k=Θ(n)，每次剩余规模 n,n-a,...；求和是等差数列，Θ(n²)。若 a 整除 n，则展开到 T(a)，而非必须展开到 T(0)。 上界：O(n) 层，每层最多 O(n)。下界：前约 n/(2a) 层各至少 cn/2，Ω(n²)。合并得 Θ(n²)。</p>
+<p>例：T(n)=T(n-1)+log n，T(1)=1： T(n)=1+Σ(log k), k=2..n。上界 n log n；后一半至少 (n/2)log(n/2)，故 Θ(n log n)。</p>
+<p>递归树：每层先数子问题数，再乘单个子问题的非递归工作量，最后跨层求和；不要忘记叶层。</p>
+<h2>2. 分治</h2>
+<p>通用：最小规模直接返回 → 划分 → 递归得到子解 → 合并。正确性通常用规模归纳；时间复杂度写递归式。</p>
+<h3>2.1 二分查找</h3>
+<p>有序数组，闭区间 [l,r]。</p>
+<pre><code>BinarySearch(A,x):
+    l=0; r=len(A)-1
+    while l&lt;=r:
+        m=floor((l+r)/2)
+        if A[m]==x: return m
+        if A[m]&lt;x: l=m+1
+        else: r=m-1
+    return -1</code></pre>
+<p>时间 O(log n)，辅助空间 O(1)。</p>
+<h3>2.2 归并排序</h3>
+<pre><code>MergeSort(A):
+    if len(A)&lt;=1: return A
+    mid=floor(len(A)/2)
+    L=MergeSort(A[:mid]); R=MergeSort(A[mid:])
+    return Merge(L,R)
+Merge(L,R):
+    i=0; j=0; C=[]
+    while i&lt;len(L) and j&lt;len(R):
+        if L[i]&lt;=R[j]: C.append(L[i]); i++
+        else: C.append(R[j]); j++
+    将 L[i:]、R[j:] 依次追加到 C
+    return C</code></pre>
+<p>最好/平均/最坏 Θ(n log n)，辅助空间 O(n)，稳定（相等取左侧）。</p>
+<h3>2.3 逆序对计数（真题重点）</h3>
+<p>逆序对 (i,j) 满足 i&lt;j 且 A[i]&gt;A[j]。归并时若 L[i]&gt;R[j]，由于 L 已升序，L 从 i 开始全部元素都与 R[j] 构成逆序对。</p>
+<pre><code>CountInv(A):
+    if len(A)&lt;=1: return A,0
+    mid=floor(len(A)/2)
+    L,cl=CountInv(A[:mid])
+    R,cr=CountInv(A[mid:])
+    C,c=MergeCount(L,R)
+    return C,cl+cr+c
+
+MergeCount(L,R):
+    C=[]; count=0; i=0; j=0
+    while i&lt;len(L) and j&lt;len(R):
+        if L[i]&gt;R[j]:
+            C.append(R[j]); j++
+            count+=len(L)-i
+        else:
+            C.append(L[i]); i++
+    将 L[i:]、R[j:] 依次追加到 C
+    return C,count</code></pre>
+<p>T(n)=2T(n/2)+Θ(n)=Θ(n log n)，辅助空间 O(n)。 订正：不是双重 for；计数器每次 MergeCount 初始化；必须补剩余元素并返回排序后的 C，而非原数组 A。比如 L=[4,6,9], R=[3,7]，取 3 时新增 3 对，取 7 时新增 1 对。</p>
+<h3>2.4 快速排序与选择</h3>
+<p>Lomuto partition（闭区间）：</p>
+<pre><code>Partition(A,l,r):
+    pivot=A[r]; i=l
+    for j from l to r-1:
+        if A[j]&lt;=pivot:
+            swap(A[i],A[j]); i++
+    swap(A[i],A[r])
+    return i
+QuickSort(A,l,r):
+    if l&gt;=r: return
+    p=Partition(A,l,r)
+    QuickSort(A,l,p-1); QuickSort(A,p+1,r)</code></pre>
+<p>平均/随机枢轴期望 Θ(n log n)，最坏 Θ(n²)（T(n)=T(n-1)+Θ(n)）；栈平均 O(log n)，最坏 O(n)。 QuickSelect 只递归含目标秩 k（0-based）的侧：</p>
+<pre><code>QuickSelect(A,l,r,k):
+    if l==r: return A[l]
+    p=RandomPartition(A,l,r)
+    if k==p: return A[p]
+    if k&lt;p: return QuickSelect(A,l,p-1,k)
+    return QuickSelect(A,p+1,r,k)</code></pre>
+<p>随机期望 Θ(n)，最坏 Θ(n²)。重复元素较多时，用三路划分保证随机选择的线性期望。确定性 BFPRT：五个一组，取各组中位数，递归选中位数的中位数作枢轴，三路划分，只递归目标侧。T(n)≤T(⌈n/5⌉)+T(7n/10+O(1))+O(n)=O(n)，最坏线性。</p>
+<h3>2.5 最大连续子段和（分治版）</h3>
+<p>左半最大、右半最大、跨中点最大三选一。跨中点必须左半后缀+右半前缀。</p>
+<pre><code>MaxSum(A,l,r):
+    if l==r: return A[l]
+    m=floor((l+r)/2)
+    a=MaxSum(A,l,m); b=MaxSum(A,m+1,r)
+    从 m 向 l 扫描累加，求最大非空后缀 L
+    从 m+1 向 r 扫描累加，求最大非空前缀 R
+    return max(a,b,L+R)</code></pre>
+<p>Θ(n log n) 时间，O(log n) 栈。DP/Kadane 可以 Θ(n)，见第 4 节。</p>
+<h3>2.6 最长连续递增子串（分治版，区别于 LIS）</h3>
+<pre><code>IncRun(A,l,r):
+    if l==r: return 1
+    m=floor((l+r)/2)
+    L=IncRun(A,l,m); R=IncRun(A,m+1,r)
+    cross=0
+    if A[m]&lt;A[m+1]:
+        i=m; j=m+1
+        while i&gt;l and A[i-1]&lt;A[i]: i--
+        while j&lt;r and A[j]&lt;A[j+1]: j++
+        cross=j-i+1
+    return max(L,R,cross)</code></pre>
+<p>最坏 Θ(n log n)，O(log n) 栈；普通一趟扫描更简单，为 Θ(n)。若题目指定分治，就按分治写。</p>
+<h3>2.7 平面最近点对</h3>
+<p>先按 x 和 y 分别排序（点带唯一 ID 处理相同横坐标）。递归按 x 各半分，并把 y 有序序列线性分给两半。取 δ=min(左最近距离,右最近距离)。构造距分割线横坐标差小于 δ 的带状区域，保留 y 顺序；对每点只需与后面至多 7 个候选点比较（标准平面欧氏距离情形，也可遇 y 差≥当前最小距离停止）。子问题≤3 点时暴力比较；若 δ=0 直接返回。返回最小距离及点对。 归并层 O(n)，T(n)=2T(n/2)+O(n)，O(n log n) 时间，O(n) 辅助空间。若每层重新对带排序，不能直接声称这个复杂度。</p>
+<h3>2.8 快速幂与快速乘法（考纲补充）</h3>
+<pre><code>Pow(a,e,m):             // 求 a^e mod m，e≥0
+    ans=1 mod m; a=a mod m
+    while e&gt;0:
+        if e mod 2==1: ans=(ans*a) mod m
+        a=(a*a) mod m
+        e=floor(e/2)
+    return ans</code></pre>
+<p>O(log e) 次模乘。输入整数的位长才是复杂度理论的输入规模。</p>
+<ul><li>Karatsuba：拆 x=xH B+xL、y=yH B+yL；z0=xL yL，z2=xH yH，z1=(xL+xH)(yL+yH)-z0-z2；结果 z2 B²+z1 B+z0。T(n)=3T(n/2)+O(n)，Θ(n^log₂3)（位运算模型）。</li><li>Strassen：2×2 分块矩阵、7 次递归乘法和固定次数块加减，T(n)=7T(n/2)+Θ(n²)，Θ(n^log₂7)。普通分块 8 次乘法 Θ(n³)。本笔记不展开七个乘积表。</li><li>多项式乘法：朴素 O(n²)；FFT 将奇偶项 P(x)=Pe(x²)+xPo(x²) 分治，单位根上求值，逐点相乘后逆 FFT。T(n)=2T(n/2)+O(n)，O(n log n) 次域/复数运算（补零到合适长度，数值精度/位运算另计）。</li></ul>
+<h2>3. 贪心</h2>
+<p>核心：在局部做最优选择，必须证明该选择不破坏全局最优。不能仅因“看起来合理”就认为贪心正确。</p>
+<h3>3.1 在 T 时间内完成最多作业</h3>
+<p>每项作业耗时 t[i]，价值均为 1、顺序无依赖。</p>
+<pre><code>MaxJobs(t,T):
+    将 t 按耗时升序排序
+    count=0; total=0
+    for each i:
+        if total+t[i]&lt;=T:
+            total+=t[i]; count++
+        else: break
+    return count</code></pre>
+<p>正确性：任取 k 个作业，总耗时至少是最短 k 个作业的耗时之和。若贪心选了 k 个，第 k+1 小的加入后已超过 T，则不存在可行的 k+1 项作业方案；所以 k 最大。 时间 O(n log n)，排序后 O(n)；空间取决于排序实现（原地排序可用很少额外空间）。装载问题“总重量不超过 C，最大化件数”同理，按重量升序。 订正：for 循环无需手动 i++；return 放在循环外，才能处理全部可选的情况。</p>
+<h3>3.2 活动选择</h3>
+<p>每个活动有开始 s、结束 f，选最多互不重叠活动。</p>
+<pre><code>ActivitySelect(A):
+    按结束时间 f 升序排序
+    last=-∞; result=[]
+    for a in A:
+        if a.s&gt;=last:
+            result.append(a); last=a.f
+    return result</code></pre>
+<p>交换证明：最优方案的第一项换为最早结束活动，不会使其余活动失去可行性；剩余子问题同理。O(n log n)，输出 O(n) 空间。</p>
+<h3>3.3 分数背包 vs 0-1 背包</h3>
+<p>分数背包允许切割，正重量非负价值，按 v[i]/w[i] 降序。能整件放则整件，否则取剩余容量 / 重量的比例，直到满。交换证明：较低单位价值的重量替换成更高单位价值，收益不减。O(n log n)。 0-1 背包不允许切割，按比值的贪心通常失败：容量 50，物品(10,60),(20,100),(30,120)，比值贪心得 160，后两件得 220。用 DP。</p>
+<h3>3.4 最短加工时间优先（SPT）</h3>
+<p>单机、同一时刻可用、无权重，最小化总完成时间 ΣC_i（也最小化平均完成时间）。按加工时间升序。相邻逆序 x&gt;y：原贡献 2x+y，交换后 2y+x，少 x-y，后续作业完成时刻不变。反复交换得到升序最优。O(n log n)。</p>
+<h3>3.5 Huffman 编码</h3>
+<pre><code>Huffman(symbols):
+    将每个字符及频率作为叶结点放入最小优先队列 Q
+    while size(Q)&gt;1:
+        x=Q.popMin(); y=Q.popMin()
+        z=新结点(x.weight+y.weight, left=x, right=y)
+        Q.push(z)
+    return Q.popMin()</code></pre>
+<p>沿左右边赋 0、1，得到前缀码。最优性：两个最低权值可放在最深的兄弟叶，合并后归纳得到最优树。WPL=所有合并产生的新结点权值之和（单字符树约定另计）。时间 O(n log n)，空间 O(n)。</p>
+<h3>3.6 Dijkstra 单源最短路</h3>
+<p>边权必须非负。dist[v] 表示从 s 出发的最短已知路径长度。</p>
+<pre><code>Dijkstra(G,s):
+    dist=[∞]*n; visited=[false]*n; parent=[NIL]*n
+    dist[s]=0
+    repeat n times:
+        u=未访问顶点中 dist 最小者
+        if dist[u]==∞: break
+        visited[u]=true
+        for 每个未访问的出邻居 v:
+            if dist[u]+w(u,v)&lt;dist[v]:
+                dist[v]=dist[u]+w(u,v); parent[v]=u
+    return dist,parent</code></pre>
+<p>朴素数组扫描 O(V²+E)，简单图 O(V²)，辅助空间 O(V)；二叉堆常用 O((V+E)log V)。从目标沿 parent 回溯得到路径。 正确性：每轮最小未确定距离已是最短路（非负边权保证经过其他未确定结点不会更短）。</p>
+<h3>3.7 Prim 最小生成树</h3>
+<p>连通无向带权图，可有负权。key[v] 是 v 与当前树相连的最轻边权，而非从 s 到 v 的路径总和。</p>
+<pre><code>Prim(G,s):
+    key=[∞]*n; visited=[false]*n; parent=[NIL]*n
+    total=0; key[s]=0
+    repeat n times:
+        u=未访问顶点中 key 最小者
+        if key[u]==∞: return &quot;图不连通&quot;
+        visited[u]=true; total+=key[u]
+        for 每个未访问的邻居 v:
+            if w(u,v)&lt;key[v]:
+                key[v]=w(u,v); parent[v]=u
+    return total,parent</code></pre>
+<p>朴素 O(V²)，辅助 O(V)。正确性：割性质，跨越当前树与其余点的最轻边是安全边。 关键对比：Dijkstra 更新 dist[u]+w；Prim 更新 w；Prim 累加 key[u]。</p>
+<h3>3.8 Kruskal 最小生成树</h3>
+<pre><code>Kruskal(G):
+    按边权升序排序所有边
+    为每个顶点创建独立的并查集
+    total=0; edges=[]
+    for edge(u,v) in sorted_edges:
+        if Find(u)!=Find(v):
+            Union(u,v)          // 合并两个完整集合
+            edges.append((u,v)); total+=w(u,v)
+            if len(edges)==n-1: break
+    if len(edges)!=n-1: return &quot;图不连通&quot;
+    return total,edges</code></pre>
+<p>并查集：Find 找代表元（路径压缩）；Union 按秩/大小合并。不同集合不会成环；同集合跳过。O(E log E) 时间（排序主导），并查集 O(V) 辅助空间，边存储/排序另计。正确性同样依赖割性质。</p>
+<h2>4. 动态规划</h2>
+<h3>4.0 不认识题目时，先找五件事</h3>
+<ol><li>状态 dp[...] 究竟描述什么范围、什么目标？</li><li>最后一步有哪些互斥选择？</li><li>每种选择后变成哪个更小的子问题？</li><li>初始化与计算顺序怎样保证依赖已经算过？</li><li>最终答案在哪里？若要方案，记录选择（mark/parent/split）并回溯。</li></ol>
+<p>DP 通常是有向无环依赖：按拓扑顺序填表，或递归+记忆化。时间≈状态数×每状态转移成本。不要把“遇到 max/min 就贪心”当成规则。</p>
+<h3>4.1 最大连续子段和（Kadane）</h3>
+<p>dp[i]：以 A[i] 为结尾的最大非空连续子段和。选择只取当前，或接上前一个最优结尾。</p>
+<pre><code>MaxSubarray(A):
+    current=A[0]; best=A[0]
+    for i from 1 to len(A)-1:
+        current=max(A[i],current+A[i])
+        best=max(best,current)
+    return best</code></pre>
+<p>完整 dp[i]=max(A[i],dp[i-1]+A[i])；答案 max(dp)。Θ(n) 时间；滚动变量 O(1) 辅助空间，完整表 O(n)。 若求区间：当前重新开始时记录 start=i；best 改善时保存 start 与 i。 例 [-5,-2,-7,-3] 答案 -2；非空条件下 best 初始化为 0 会错。</p>
+<h3>4.2 最长递增/递减子序列（LIS/LDS）</h3>
+<p>dp[i]：以 A[i] 结尾的最长严格递增子序列长度。子序列可跳过元素，但不能调换顺序。</p>
+<pre><code>LIS(A):
+    n=len(A)
+    if n==0: return 0
+    dp=[1]*n; pre=[-1]*n
+    for i from 1 to n-1:
+        for j from 0 to i-1:
+            if A[j]&lt;A[i] and dp[j]+1&gt;dp[i]:
+                dp[i]=dp[j]+1; pre[i]=j
+    return max(dp)</code></pre>
+<p>LDS 只需把 A[j]&lt;A[i] 改为 A[j]&gt;A[i]。状态初始为 1，答案 max(dp)，不是 dp[n-1]。若求具体序列，从 dp 最大值的位置沿 pre 回溯，最后反转。Θ(n²) 时间，O(n) 空间。补充：LIS 长度可用二分维护各长度最小结尾，O(n log n)。</p>
+<h3>4.3 最长公共子序列 LCS</h3>
+<p>dp[i][j]：X 前 i 个字符与 Y 前 j 个字符的最长公共子序列长度（不要求最后两个字符都被选取）。m=len(X), n=len(Y)。</p>
+<pre><code>LCS(X,Y):
+    dp=全0的 (m+1)×(n+1) 矩阵
+    for i from 1 to m:
+        for j from 1 to n:
+            if X[i-1]==Y[j-1]:
+                dp[i][j]=dp[i-1][j-1]+1
+            else:
+                dp[i][j]=max(dp[i-1][j],dp[i][j-1])
+    return dp[m][n]</code></pre>
+<p>第一行、第一列为 0。O(mn) 时间和空间；仅求长度可滚动数组 O(min(m,n))。 方案回溯：从右下开始，相同取字符并左上；不同走更大的上/左（相等任选），到边界停止，字符反转。如 X=ABCDE、Y=ACE，LCS 为 ACE，长度 3。</p>
+<h3>4.4 编辑距离</h3>
+<p>dp[i][j]：将 X 前 i 个字符变成 Y 前 j 个字符的最少操作数；增、删、换代价均为 1。</p>
+<pre><code>EditDistance(X,Y):
+    dp=全0的 (m+1)×(n+1) 矩阵
+    for i from 0 to m: dp[i][0]=i
+    for j from 0 to n: dp[0][j]=j
+    for i from 1 to m:
+        for j from 1 to n:
+            if X[i-1]==Y[j-1]:
+                dp[i][j]=dp[i-1][j-1]
+            else:
+                dp[i][j]=1+min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1])
+    return dp[m][n]</code></pre>
+<p>上=删除，左=插入，左上=替换/相同不操作。O(mn) 时间和空间。记录选择或按等式反向回溯可恢复操作序列。区别 LCS：相等不 +1，不等取三者最小 +1；边界不是全 0。</p>
+<h3>4.5 0-1 背包</h3>
+<p>第 i 件物品重量 w[i]、价值 v[i]（物品编号 1..n，正整数重量）。dp[i][j]：前 i 件物品、容量至多 j 的最大价值。</p>
+<pre><code>Knapsack(n,C,w,v):
+    dp=全0的 (n+1)×(C+1) 矩阵
+    for i from 1 to n:
+        for j from 0 to C:
+            if w[i]&gt;j:
+                dp[i][j]=dp[i-1][j]
+            else:
+                dp[i][j]=max(dp[i-1][j],dp[i-1][j-w[i]]+v[i])
+    return dp[n][C]</code></pre>
+<p>时间 O(nC)，空间 O(nC)。由于 C 的二进制长度是 log C，属于伪多项式时间，不一定是输入位数的多项式。 方案：从 (n,C) 倒推 i，若 dp[i][j]!=dp[i-1][j] 则选 i 并令 j-=w[i]；否则不选（等值可不选）。空间优化：一维 dp[j]，每件物品 j 从 C <strong>倒序</strong>到 w[i]，更新 max(dp[j],dp[j-w[i]]+v[i])；空间 O(C)，正序是完全背包常用形式。 订正：判断的是当前容量 j，不是总容量 C；等于也可放；必须用第 i-1 行，保证物品只选一次。若数组从 0 开始，则 w[i-1]。</p>
+<h3>4.6 矩阵链乘</h3>
+<p>n 个矩阵 M_i（下标 1..n），尺寸 p[i-1]×p[i]。求最少标量乘法次数，不能改变矩阵顺序。 dp[i][j]：M_i...M_j 的最小代价（闭区间）。最后一次乘法在 k 划分。</p>
+<pre><code>MatrixChain(p,n):
+    dp=全0的 (n+1)×(n+1) 矩阵
+    split=同大小矩阵
+    for L from 2 to n:
+        for i from 1 to n-L+1:
+            j=i+L-1; dp[i][j]=∞
+            for k from i to j-1:
+                q=dp[i][k]+dp[k+1][j]+p[i-1]*p[k]*p[j]
+                if q&lt;dp[i][j]:
+                    dp[i][j]=q; split[i][j]=k
+    return dp[1][n],split</code></pre>
+<p>单个矩阵不乘，dp[i][i]=0。先短区间再长区间。时间 O(n³)，空间 O(n²)。回溯括号：i=j 输出 M_i，否则 k=split[i][j]，递归输出左右括号。q 是一次候选代价，不要再写一个只有一项的 min；仅待计算的非单点状态置 ∞。</p>
+<h3>4.7 剪绳子、整数拆分（回忆题变体）</h3>
+<p>长度 n≥2，必须切成至少两段正整数，最大化各段乘积。dp[i] 是长度 i 且必须切一刀以上的最大乘积。</p>
+<pre><code>CutRope(n):
+    dp=[0]*(n+1); choice=记录数组
+    for i from 2 to n:
+        for j from 1 to i-1:
+            q=max(j*(i-j),j*dp[i-j])
+            if q&gt;dp[i]:
+                dp[i]=q
+                记录 j 和剩下的 i-j 是否继续切
+    return dp[n],choice</code></pre>
+<p>时间 O(n²)，空间 O(n)。n=7 最大 12（3+4，可再分为 3+2+2）；n=8 最大 18（3+3+2）。必须切至少两段，不能直接返回 n。按 choice 追踪每段。 若要求只切成两段、指定段数、或产品价格另给，状态/转移需调整，不要硬套。</p>
+<h3>4.8 三种常见 DP 模式对照</h3>
+<div class="table-wrap"><table><thead><tr><th>问题</th><th>状态含义</th><th>依赖</th><th>返回</th></tr></thead><tbody><tr><td>最大子段和</td><td>以当前位置结尾</td><td>i-1</td><td>max(dp)</td></tr><tr><td>LIS/LDS</td><td>以当前位置结尾</td><td>所有 j&lt;i</td><td>max(dp)</td></tr><tr><td>LCS/编辑距离</td><td>两个前缀</td><td>上、左、左上</td><td>dp[m][n]</td></tr><tr><td>0-1 背包</td><td>前 i 件+容量 j</td><td>上一行</td><td>dp[n][C]</td></tr><tr><td>矩阵链</td><td>闭区间 [i,j]</td><td>两个短区间</td><td>dp[1][n]</td></tr><tr><td>剪绳</td><td>长度 i 的拆分</td><td>更短长度</td><td>dp[n]</td></tr></tbody></table></div>
+<p>遇见陌生 DP 大题，优先写出准确状态、边界、合法选择、计算顺序、最终答案和复杂度。即使全伪代码不完整，也比空白更能体现算法思想；具体得分取决于阅卷标准。</p>
+<h2>5. 搜索算法</h2>
+<h3>5.1 回溯：全排列</h3>
+<p>假设 A 中元素互异；重复值需要额外同层去重。</p>
+<pre><code>Permute(A):
+    used=[false]*len(A); path=[]
+    Backtrack(A,path,used)
+Backtrack(A,path,used):
+    if len(path)==len(A):
+        输出 path 的副本
+        return
+    for i from 0 to len(A)-1:
+        if not used[i]:
+            path.append(A[i]); used[i]=true
+            Backtrack(A,path,used)
+            path.pop(); used[i]=false</code></pre>
+<p>选择→递归→撤销；输出后 return 不是 break。完整输出时间 Θ(n·n!)，辅助空间 O(n)，存所有排列 O(n·n!)。N 皇后等问题在选择前检查列、对角线约束。枚举子集可通过每个元素选/不选递归（2^n 个子集）。</p>
+<h3>5.2 分支限界：最大化问题</h3>
+<pre><code>BranchBound(root):
+    best=-∞; Q=按 bound 最大优先的队列
+    Q.push(root)
+    while Q 非空:
+        u=Q.popMax()
+        if bound(u)&lt;=best: continue
+        if u 是完整可行解:
+            best=max(best,value(u))
+        else:
+            for 每个可行、有可能完成的子结点 v:
+                if bound(v)&gt;best: Q.push(v)
+    return best</code></pre>
+<p>bound 必须是该子树最优目标的合法上界；value 是真实可行解价值。0-1 背包常用分数背包的松弛作为上界。最小化则使用下界、最小优先队列，剪 bound≥best。最坏可能指数时间与空间（优先队列保留许多活结点）。还可记录最优完整方案。 回溯常为 DFS，主要依据可行性剪枝；分支限界专门依靠目标函数界限（亦可用 DFS 或 FIFO 等不同策略）。</p>
+<h2>6. 复杂性理论</h2>
+<h3>6.1 输入规模与计算模型</h3>
+<p>判定问题答案是 YES/NO，可表示为语言 L（所有 YES 输入的集合）。确定性图灵机每个状态和读入符号对应唯一的下一步动作；非确定性图灵机可以分支，存在一条接受分支即接受。NP 的非确定性计算要求所有分支多项式时间停机。整数 N 的输入长度为 Θ(log N)，所以试除到 √N 不是关于位长的多项式时间。</p>
+<div class="table-wrap"><table><thead><tr><th>类</th><th>定义（判定问题）</th></tr></thead><tbody><tr><td>P</td><td>确定性多项式时间可判定</td></tr><tr><td>NP</td><td>YES 实例存在多项式长度的证书，可在确定性多项式时间验证</td></tr><tr><td>coNP</td><td>补语言属于 NP 的语言</td></tr><tr><td>NP-hard</td><td>任一 NP 问题可多项式时间归约到它；本身不必属于 NP</td></tr><tr><td>NPC</td><td>NP-complete：同时属于 NP 且 NP-hard</td></tr><tr><td>coP</td><td>补语言属于 P 的语言，等于 P</td></tr></tbody></table></div>
+<p>正式验证器：x∈L 当且仅当存在长度≤poly(|x|) 的证书 w，使 V(x,w)=1，其中 V 是确定性多项式时间算法。不是说 NO 实例也一定有简短证书。 例：SAT 的证书是满足赋值；Hamiltonian Cycle 的证书是一条顶点排列，检查是否覆盖所有顶点且相邻间有边。</p>
+<h3>6.2 归约、证明</h3>
+<p>A≤p B：存在多项式时间可计算 f，使 x∈A ⇔ f(x)∈B。B 若能多项式时间解，则 A 也能。方向：已知难题 A → 待证明难题 B。 证明 B 是 NPC：</p>
+<ol><li>B∈NP：写证书及验证步骤。</li><li>选已知 NPC 问题 A，构造 A≤p B，证明双向等价及构造多项式时间。</li><li>得 B 为 NP-hard，故 NPC。</li></ol>
+<p>P⊆NP 显然：不借助证书直接判定。若某个 NPC 问题 B 在 P 中，任意 A∈NP 可先归约至 B 再解，故 NP⊆P。因此 P=NP。这里是条件证明，<strong>P=NP 目前仍为未解决问题</strong>，不是已知定理。 P=coP：将任意确定性多项式判定器的 YES/NO 反转即可；反转两次回到原问题。若 P=NP，则 NP=coNP=P。</p>
+<h3>6.3 概率复杂度类</h3>
+<div class="table-wrap"><table><thead><tr><th>类</th><th>YES 实例</th><th>NO 实例</th></tr></thead><tbody><tr><td>RP</td><td>接受概率≥1/2</td><td>总是拒绝</td></tr><tr><td>coRP</td><td>总是接受</td><td>拒绝概率≥1/2</td></tr><tr><td>BPP</td><td>接受概率≥2/3</td><td>拒绝概率≥2/3</td></tr><tr><td>ZPP</td><td>零错误，期望多项式时间（Las Vegas）</td><td>零错误，期望多项式时间</td></tr></tbody></table></div>
+<p>P⊆ZPP=RP∩coRP；RP⊆NP，coRP⊆coNP，RP∪coRP⊆BPP。P⊆BPP，但不能说 BPP 已知等于 P 或属于 P。 判断方向：接受 YES 永远可信是 RP（不误把 NO 当 YES）；拒绝 NO 永远可信是 coRP（不误把 YES 当 NO）。 错误概率放大：</p>
+<ul><li>RP 独立重复 t 次，任意一次接受即接受，错误≤2^(-t)；coRP 任意一次拒绝即拒绝。</li><li>BPP 独立重复，取多数票，错误指数下降（可用 Chernoff 界），不是用“任一次 YES 就 YES”。</li><li>Monte Carlo：运行时间受控、允许小概率错误；Las Vegas：答案始终正确，运行时间随机。</li></ul>
+<h3>6.4 密码学相关考题</h3>
+<p>PRG：设 G:{0,1}^n→{0,1}^m，m&gt;n，多项式时间可计算且输出应计算不可区分于均匀串。 构造判定语言（给定安全参数 1^n）：L={(1^n,y): 存在 s∈{0,1}^n 使 G(s)=y}。证书 s，计算并比较，故 L∈NP。若 P=NP，存在多项式时间判定器，接受 PRG 输出概率 1，接受均匀 m 位串概率≤2^(n-m)，区分优势≥1-2^(n-m)；这与 PRG 安全矛盾。因此安全 PRG 存在蕴含 P≠NP。 不要写反输出空间：种子只有 2^n 种，目标空间共有 2^m 种。</p>
+<p>DDH 类判定：例如固定公共生成元 g1、g2，在已知阶 q 的有效群中，问是否存在 w∈[0,q-1] 使 g1^w=h1 且 g2^w=h2。证书 w 有多项式位长，快速模幂可验证，故属于 NP。是否属于 BPP 取决于群及假设；不能仅从 NP 推出 BPP，也不能无条件断言不属于 BPP。在 DDH 困难的适当群族上，多项式时间有界错误判定器会与该困难性假设冲突。</p>
+<h2>7. 随机算法、素性检验与随机验证</h2>
+<h3>7.1 基本概率</h3>
+<p>E[X]=Σ_x x Pr[X=x]；期望线性 E[ΣX_i]=ΣE[X_i]，无需独立。指示变量 I_A 的期望就是 Pr[A]。 独立重复、每次成功概率 p：首次成功次数期望 1/p；t 次都失败概率 (1-p)^t。 并集界 Pr[至少一个事件发生]≤各事件概率之和。 Markov：非负 X，Pr[X≥a]≤E[X]/a。Chebyshev：Pr[|X-E[X]|≥t]≤Var(X)/t²。独立 Bernoulli 的偏差可用 Chernoff 得指数下降。 生日碰撞：k 个独立均匀取值落在 N 个桶，碰撞对数期望 k(k-1)/(2N)，至少一次碰撞概率≤这个值；约 √N 次采样出现明显碰撞概率。</p>
+<h3>7.2 随机猫跳柱子（回忆题）</h3>
+<p>假设 N 个环形柱子编号 0..N-1，起点 0；每次独立均匀选步长 1..N（允许回到原柱），到达任意曾访问柱子时停止。</p>
+<pre><code>Cat(N):
+    visited=[false]*N
+    pos=0; visited[pos]=true; jumps=0
+    while true:
+        step=UniformRandomInteger(1,N)
+        pos=(pos+step) mod N
+        jumps++
+        if visited[pos]: return jumps
+        visited[pos]=true</code></pre>
+<p>最坏至多 N 跳（已标记起点；最多 N-1 次到新柱，第 N 跳必重复），Θ(N) 访问数组空间，初始化 Θ(N)。在上述均匀独立模型下，跳跃次数期望 Θ(√N)，但数组初始化仍使整个程序期望 Θ(N)；若使用期望 O(1) 操作的动态哈希集合而不初始化整个数组，期望时间 Θ(√N)。如果题面排除零位移、或“上一次”只指紧邻的上一个位置，随机模型不同，应按原题调整，不能机械套用。 订正：应当是整个 (pos+step) 取模，而非 pos+=step%N。</p>
+<h3>7.3 随机化排序与哈希</h3>
+<p>随机快速排序：均匀选枢轴，任意输入期望 O(n log n)，最坏仍 O(n²)；随机 QuickSelect 期望 O(n)，最坏 O(n²)（重复元素用三路划分）。 通用哈希族：对不同 x,y，随机选择 h 时 Pr[h(x)=h(y)]≤1/M，M 为桶数。有限域向量形式 h_a(x)=Σa_i x_i（a 均匀）；对于不同向量，碰撞概率 1/p。可用线性期望估计碰撞数量。</p>
+<h3>7.4 PRIME、COMPOSITE、Fermat witness</h3>
+<ul><li>PRIME：给定整数 N≥2，问是否是素数（只有 1 和本身两个正因子）。</li><li>COMPOSITE：问是否是合数（N≥2 且非素数）；在 N≥2 的输入域内与 PRIME 互补。1 既非素数也非合数。</li><li>Fermat 小定理：若 N 是素数，且 1≤a&lt;N，则 a^(N-1)≡1 (mod N)。</li><li>若 a^(N-1) mod N≠1，a 是 N 为合数的证据（witness）；能确定 N 是合数。</li><li>反过来若等于 1，只能说该底数没有发现合数。Carmichael 数可骗过所有与 N 互素的 Fermat 底数。例如 561。</li><li>求 gcd(a,N)，若 1&lt;gcd(a,N)&lt;N，已得到合数证据。</li></ul>
+<h3>7.5 Miller–Rabin（老师重点）</h3>
+<p>改进 Fermat：素数模乘下 x²≡1 的解只有 ±1。令奇数 N&gt;2 的 N-1=2^r·u，u 为奇数，r≥1。从 a^u mod N 开始反复平方。素数一定满足：初始为 1 或 -1，或者随后某次在 r-1 次平方内出现 -1。 若以上都不满足，则 a 为强见证，N 一定合数。</p>
+<pre><code>MillerRabin(N,t):
+    if N&lt;2: return &quot;非素数&quot;
+    if N==2 or N==3: return &quot;prime&quot;
+    if N mod 2==0: return &quot;composite&quot;
+    u=N-1; r=0
+    while u mod 2==0: u=u/2; r++
+    repeat t times:
+        a=UniformRandomInteger(2,N-2)
+        x=Pow(a,u,N)
+        if x==1 or x==N-1: continue
+        passed=false
+        for j from 1 to r-1:
+            x=x*x mod N
+            if x==N-1: passed=true; break
+        if not passed: return &quot;composite&quot;
+    return &quot;probably prime&quot;</code></pre>
+<p><strong>两种误差口径要分开：</strong></p>
+<ul><li>Lec14 第 58–59 页：先筛去偶数和完全幂；对剩余奇合数，使用课件强见证至少一半的界，t 次独立测试认错为 prime 的概率≤2^(-t)。按课件证明题应优先写这个界，完全幂预处理及 gcd 检查也可写明。</li><li>上面是标准 Miller–Rabin 实现，不需完全幂预处理；标准更强结论为对奇合数均匀底数单轮误判概率≤1/4，独立 t 轮≤(1/4)^t。10 轮≤1/1,048,576。两者都是错误上界，不能说恰好等于。</li><li>作为 PRIME 判定算法：真素数总接受，合数以高概率拒绝，因此是 coRP 风格；作为 COMPOSITE 判定算法，合数以高概率接受，素数总拒绝，为 RP 风格。PRIME 本身已知由 AKS 算法属于 P，COMPOSITE 也属于 P，故两者也同时属于 RP、coRP、BPP、ZPP。注意区分算法的单侧错误类型与语言所属复杂度类。</li></ul>
+<p><strong>运行时间：</strong> n=⌈log₂(N+1)⌉ 为位数。每轮快速模幂 O(n) 次模乘，再平方至多 r-1=O(n) 次；共 O(t log N) 次模乘。采用普通整数乘除（O(n²) 位运算/模乘）时，测试主体 O(t n³)=O(t log³N) 位运算；课件版如含完全幂预处理，应另计其多项式时间。不能把模乘次数与位复杂度混为一谈。</p>
+<h3>7.6 Schwartz–Zippel 引理（SZ）</h3>
+<p>设 P(x1,...,xk) 是域 F 上非零多项式，总次数 d。各 α_i 独立均匀来自有限集合 S⊂F，则 Pr[P(α1,...,αk)=0]≤d/|S|（可与 1 取最小）。 单变量依据非零 d 次多项式最多 d 个根。多变量“总次数”是单项式各变量指数之和的最大值。</p>
+<p>多项式恒等检验（PIT）：问 P≡Q？ 选随机点 α，比较 P(α)、Q(α)。不相等→一定不恒等；相等不保证恒等。真实恒等总接受；不恒等误接受概率≤d/|S|，独立 t 次误差至多 (d/|S|)^t（选择 |S|&gt;d）。属于 coRP 风格（若点选取和求值为多项式时间且错误有固定常数界）。注意要对非零差多项式应用引理。</p>
+<h3>7.7 Freivalds 矩阵乘积检验（课件第 67 页）</h3>
+<p>给定域 F_p 上 n×n 矩阵 A,B,C，验证 C=AB，不必计算 AB。</p>
+<p>课件版：</p>
+<pre><code>Freivalds(A,B,C,p):
+    r=UniformRandomElement(F_p)
+    x=(r,r²,...,r^n)       // 逐次乘 r 构造，O(n)
+    y=C*x
+    z=A*(B*x)
+    return y==z</code></pre>
+<p>三次矩阵向量乘法 Θ(n²) 次域运算。若 C=AB，必定相等；若 D=C-AB 非零，取一行非零系数，内积是次数≤n 的非零多项式，由 SZ 误接受概率≤n/p。要有意义应选 p&gt;n，例如 p&gt;2n 可使单次误差&lt;1/2。重复 t 次，仅全部通过才接受。 常见标准版：x∈{0,1}^n 各分量独立均匀，错误≤1/2；证明取非零行某非零系数位置，固定其他分量后最多一个取值使内积为 0。时间相同。两种随机向量及误差分析不可混写。若原矩阵是整数，随意固定质数取模可能令非零差消失，应依题目域或另行分析取模误差。</p>
+<h2>8. 去年真题回忆与复习覆盖</h2>
+<p>以下根据本次给出的两份回忆截图归纳（不是逐字原卷）；公式及解法已放入相应章节。回忆不完整的题型不猜原题。</p>
+<div class="table-wrap"><table><thead><tr><th>回忆主题</th><th>对应内容</th></tr></thead><tbody><tr><td>渐近上下界、归并最坏情况、回溯、NP/BPP 选择</td><td>1、2、5、6</td></tr><tr><td>主定理 n^(3/2)、n log n；递减规模递推</td><td>1.2、1.3</td></tr><tr><td>P、NP、NPC 定义及条件关系；P=coP</td><td>6.1–6.2</td></tr><tr><td>P=NP 与 PRG 矛盾；群元素见证判定</td><td>6.4</td></tr><tr><td>环形柱子随机跳跃</td><td>7.2</td></tr><tr><td>分治逆序对、最长连续递增子串</td><td>2.3、2.6</td></tr><tr><td>在 T 内最大作业数（类似单位价值背包）</td><td>3.1</td></tr><tr><td>最长递减子序列；剪绳最大乘积</td><td>4.2、4.7</td></tr><tr><td>教师特别强调 witness、Miller–Rabin 运行时间</td><td>7.4–7.5</td></tr><tr><td>Schwartz–Zippel、Freivalds</td><td>7.6–7.7</td></tr></tbody></table></div>
+<h2>9. 蕊蕊的个人易错清单</h2>
+<ul><li>分治：递归 base case，返回值同时含排序结果与计数；merge 循环后补余项。</li><li>主定理：先算 n^log_b a，再比较 f(n)，第三类写正则条件。</li><li>贪心：证明用交换或最优性界，别只写“因为选最小/最大”。</li><li>Prim 与 Dijkstra：key 是连树边权；dist 是整条路径距离。</li><li>LIS：比较 A[j] 与 A[i]；增长的是 dp[j]+1，不是 A[j]+1。</li><li>LCS：前缀状态，矩阵 (m+1)×(n+1)，最后索引 dp[m][n]。</li><li>编辑距离：相同不 +1，第一行/列是 j/i。</li><li>背包：w[i]≤j 才能选；容量循环走到 C；上一行。</li><li>矩阵链：先短后长，j=i+L-1，k=i..j-1，q 是候选代价。</li><li>回溯：完整解输出，return；每次选择有对应撤销。</li><li>分支限界：bound 是潜能上界，不是当前真实收益；队列循环结束再返回 best。</li><li>随机检验：先定义 YES 表示什么，再判 RP/coRP；独立重复才可直接乘错误概率。</li><li>算法复杂度：写清关键操作是一次比较、模乘还是位运算。</li></ul>
+<h3>万能答题框架</h3>
+<p>分治：分成哪些子问题 → 最小情况 → 合并逻辑 → 递归式 + 时间/空间。 贪心：排序标准 → 选择条件 → 结果 → 交换证明/不可超过的界 → 时间/空间。 DP：状态含义 → 边界 → 转移 → 遍历顺序 → 返回值/方案 → 时间/空间。 搜索：状态 → 终止 → 枚举/扩展 → 剪枝 → 撤销/队列 → 答案与最坏复杂度。 随机：随机变量及分布 → 验证条件 → 输出 → 一次错误概率 → 独立重复 → 时间/空间。</p>
+<h3>资料与范围说明</h3>
+<ul><li>summary.pdf（第 1–5 页）：课程覆盖及考试题型、答题评分要点。题型参考分值约为选择 10、简答 36、算法设计 54。设计题需写思想、该范式对应的证明/递推、伪代码（DP 包含追踪解）及时间与空间分析。</li><li>Lec 13 - Complexity.pdf：复杂度课程参考。</li><li>Lec 14 - Randomized_Algorithm.pdf：素性检验、强见证（第 54–59 页）、SZ（第 60–61 页）、Freivalds（第 67 页）。</li><li>本次对话中的手写伪代码、订正过程、两份 2025 真题回忆截图、Barry 复习资料为复习背景；本文是按主题重新组织的整理稿，不是逐页转录或完整真题题解。</li><li>补充了课纲要求的若干概念、标准算法版本和复杂度说明；未完整展开 Strassen 七个乘积、FFT 推导、形式化图灵机证明及所有课后题。若要作为后续课程复习手册，可再增补这些部分。</li></ul>
+<h2>考后记</h2>
+<p>这次复习从“明白算法但不太会写伪代码”，走到了可以独立写出多种算法的主体并主动查漏补缺。12 月 23 日还记录了五个半小时净学习时间。考后自评动态规划大题比较困难，但尽力写了自己的思路，其他大题感觉还可以。实际成绩以阅卷为准，这份笔记也不用于反复追究失分。它是本轮学习成果的存档。</p>
+<p>算法设计与分析，暂时毕业啦。</p>
+      </div>
+      
+      <a class="back" href="index.html">← 全部笔记</a>
+    </article>
+    <footer class="foot">
+      <p>© <span id="year">2026</span> 祝蕊</p>
+      <p>最后更新 2026.12.24</p>
+    </footer>
+  </main>
+</div>
+<script src="../assets/js/main.js?v=661e4a6b"></script>
+<script src="../assets/js/weather.js?v=661e4a6b"></script>
+<script src="../assets/js/daynight.js?v=661e4a6b"></script>
+<script src="../assets/js/leaves.js?v=661e4a6b"></script>
+<script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+</body>
+</html>
